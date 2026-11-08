@@ -61,6 +61,14 @@ export function evaluateNudgeTick(prev: NudgeState, input: NudgeInput): NudgeRes
   let fireIdle: NudgeResult["fireIdle"] = null
   let clearBreakBanner = false
 
+  if (sourcePaused) {
+    // 映像が止まっている間（ディスプレイのスリープ・画面ロック等）は無操作の計測を進めない。
+    // 進めると、戻った直後の最初の評価で「画面が N 分動いていません」と留守にしていた時間ぶんの通知が出ていた。
+    // 戻ってから改めて idleMinutes 変化が無いときに知らせる（新しいエピソード）
+    state.lastScreenChangeAt = now
+    state.idleFired = false
+  }
+
   // 差分評価が直近2周期以内に行われていれば、解析ループは画面を実際に見ている
   const loopEvaluating =
     state.lastDiffEvaluatedAt != null && now - state.lastDiffEvaluatedAt <= captureIntervalSec * 1000 * 2 + 10_000

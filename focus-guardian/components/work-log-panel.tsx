@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useRef, useState, useEffect, useMemo, useCallback } from "react"
+import { useRef, useState, useEffect, useMemo, useCallback, useImperativeHandle } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -25,6 +25,7 @@ import { prewarmLocalAi } from "@/lib/local-ai"
 import { buildAnalysisPrompt, normalizeAnalysis } from "@/lib/analysis-prompt"
 import { generateSummaryReportLocal } from "@/lib/local-reports"
 import { runAnalysisLocal, verifyTaskMatchLocal } from "@/lib/local-analysis"
+import { buildLogEntry } from "@/lib/log-entry"
 import { Textarea } from "@/components/ui/textarea"
 import {
   Dialog,
@@ -83,7 +84,14 @@ interface WorkLogEntry {
   report_data?: ReportData
 }
 
+/** 親（app/page.tsx）から画面共有を止めるための取っ手。ログアウト前に止めて、中断の警告音を鳴らさないために使う */
+export interface WorkLogPanelHandle {
+  stopCapture: () => void
+}
+
 interface WorkLogPanelProps {
+  /** React 19 では ref を通常の prop として受け取れる */
+  ref?: React.Ref<WorkLogPanelHandle>
   currentTask: string
   captureInterval: number
   workLogs: WorkLogEntry[]
@@ -136,6 +144,25 @@ function playAlertTone() {
   }
 }
 
+// 作業ログの保存に置く上限。保存が決着しない（スリープ明けの半開きの接続等）と再入ガードが外れず、
+// 以後のキャプチャが全部捨てられたまま見張りにも引っかからない（フレーム自体は取れているため）
+const SAVE_TIMEOUT_MS = 30_000
+function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => resolve(fallback), ms)
+    p.then(
+      (v) => {
+        clearTimeout(timer)
+        resolve(v)
+      },
+      (e) => {
+        clearTimeout(timer)
+        reject(e)
+      },
+    )
+  })
+}
+
 // 共有開始エラーのコード→文言キー。hooks 側はブラウザ非依存のコードだけを返す
 const START_ERROR_KEYS: Record<CaptureStartErrorCode, TranslationKey> = {
   insecure_context: 'wlp_startErr_insecureContext',
@@ -150,6 +177,7 @@ const START_ERROR_KEYS: Record<CaptureStartErrorCode, TranslationKey> = {
 }
 
 export function WorkLogPanel({
+  ref,
   currentTask,
   captureInterval,
   workLogs,
@@ -204,10 +232,18 @@ export function WorkLogPanel({
   // 判定ロジックは lib/nudge-logic.ts（純関数・単体テスト済み）。ここでは状態の保持と
   // 20秒ごとの評価・UI反映だけを行う。設定は ref 経由で最新を参照する
   const nudgePrefsRef = useRef(nudgePreferences)
-  useEffect(() => {
-    nudgePrefsRef.current = nudgePreferences
-  }, [nudgePreferences])
   const nudgeStateRef = useRef<NudgeState>(initialNudgeState(Date.now(), nudgePreferences))
+  useEffect(() => {
+    const prev = nudgePrefsRef.current
+    nudgePrefsRef.current = nudgePreferences
+    // 休憩の間隔を解析中に変えたら、次の提案時刻にも反映する（開始時の値で固定され、停止・再開まで効かなかった）。
+    // 既に新しい間隔より長く働いていれば、次の評価で提案する
+    const delta = (nudgePreferences.breakMinutes - prev.breakMinutes) * 60_000
+    if (delta !== 0) {
+      const st = nudgeStateRef.current
+      st.breakThresholdMs = Math.max(st.workedMs, st.breakThresholdMs + delta)
+    }
+  }, [nudgePreferences])
   const isSourcePausedRef = useRef(false)
   const [breakBanner, setBreakBanner] = useState<{ minutes: number } | null>(null)
   const [idleBanner, setIdleBanner] = useState<{ minutes: number } | null>(null)
@@ -530,26 +566,21 @@ export function WorkLogPanel({
         const imageUrl = URL.createObjectURL(blob)
         registerObjectUrl(imageUrl)
 
-        const logEntry = {
-          timestamp: capturedAt,
-          activity: result.activity || t('wlp_unknownActivity'),
-          category: result.category || "neutral",
-          details: result.details || t('wlp_noDetails'),
-          screenshot_url: imageUrl,
-          confidence: result.confidence || 0,
-          applications: result.applications || [],
-          focus_score: result.focus_score || 0,
-          // 作業ログのカードは planned_task を「予定作業:」として表示し、「これは仕事です」のルール作成にも使う。
-          // 判定結果には入っていないため、判定に使った予定作業をここで入れる（未設定のままだと欄が空になっていた）
-          distraction_check: result.distraction_check
-            ? { ...result.distraction_check, planned_task: currentTask }
-            : null,
-          work_category: result.work_category || t('wlp_other'),
-        }
+        // 撮影時刻・判定に使った予定作業・脱線の重さを付けて保存する形にする（純関数。lib/log-entry.ts）
+        const logEntry = buildLogEntry(result, {
+          capturedAt,
+          plannedTask: currentTask,
+          screenshotUrl: imageUrl,
+          defaults: {
+            unknownActivity: t('wlp_unknownActivity'),
+            noDetails: t('wlp_noDetails'),
+            otherCategory: t('wlp_other'),
+          },
+        })
 
         console.log("[v0] Adding work log entry:", logEntry)
 
-        const saved = await addWorkLog(logEntry)
+        const saved = await withTimeout(addWorkLog(logEntry), SAVE_TIMEOUT_MS, null)
         if (saved) {
           // ログ保存まで成功してから比較ベースを更新する
           // （保存失敗時は次回同じ画面でもスキップされず、記録の欠落を防げる。
@@ -676,7 +707,7 @@ export function WorkLogPanel({
     // キャプチャ失敗は次回インターバルで再試行される。ストリーム自体が死んだ場合は
     // useScreenCapture 側が stopCapture するのでステータス表示が「停止中」に変わる。
     setLastAnalysisError(t('wlp_errCapture', { msg: error.message }))
-  }, [])
+  }, [t])
 
   const handleScreenshotUpload = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -704,15 +735,21 @@ export function WorkLogPanel({
   // ブラウザの「共有を停止」など）。ブラウザの仕様上ここから自動で共有を
   // 取り直すことはできない（getDisplayMedia の再実行にはユーザー操作が要る）ため、
   // 音と通知で気付けるようにして、ワンクリックで再開できる導線を出す
+  // 2 画面が同時に切れたときなど、短い間に続けて呼ばれても警告音は 1 回にする（通知側にも同様の間引きがある）
+  const lastInterruptToneAtRef = useRef(0)
   const handleInterrupted = useCallback(() => {
-    playAlertTone()
+    const now = Date.now()
+    if (now - lastInterruptToneAtRef.current > 5_000) {
+      lastInterruptToneAtRef.current = now
+      playAlertTone()
+    }
     showCaptureInterruptedNotification(t('wlp_interruptedNotifTitle'), t('wlp_interruptedNotifBody'))
   }, [t])
 
   // 共有は切れていないが、しばらくフレームを取れていない（スリープ明けに映像が戻らない等）。
   // 画面ロック中にも起こり得るので、警告音は鳴らさず通知と表示だけにする
   const handleStalled = useCallback(() => {
-    showCaptureInterruptedNotification(t('wlp_stalledNotifTitle'), t('wlp_stalledNotifBody'))
+    showCaptureInterruptedNotification(t('wlp_stalledNotifTitle'), t('wlp_stalledNotifBody'), "stalled")
     setLastAnalysisError(t('wlp_errStalled'))
   }, [t])
 
@@ -743,12 +780,26 @@ export function WorkLogPanel({
     isSourcePausedRef.current = isSourcePaused
   }, [isSourcePaused])
 
+  // 親から画面共有を止められるようにする（ログアウトの前に止めて、中断の警告音・通知を出さない）
+  useImperativeHandle(ref, () => ({ stopCapture }), [stopCapture])
+
   // 実際のトラッキング状態の変化だけを親に通知する。
   // ボタン操作時に手動で通知していたため、
   //  ・共有ダイアログをキャンセルしても「開始」扱いになる
   //  ・ブラウザの「共有を停止」で止めたときに「停止」が通知されない
   // という取りこぼしがあった。
   const prevTrackingRef = useRef(false)
+  const onTrackingChangeRef = useRef(onTrackingChange)
+  useEffect(() => {
+    onTrackingChangeRef.current = onTrackingChange
+  }, [onTrackingChange])
+  useEffect(() => {
+    return () => {
+      // ログインが切れて画面ごと消えた等、解析中のままアンマウントされたら親に「停止」を伝える
+      // （伝えないとヘッダーの「解析中」が残り、画面共有セッションの終了も記録されない）
+      if (prevTrackingRef.current) onTrackingChangeRef.current?.(false, null)
+    }
+  }, [])
   useEffect(() => {
     if (prevTrackingRef.current === isTracking) return
     prevTrackingRef.current = isTracking
@@ -1163,7 +1214,8 @@ export function WorkLogPanel({
             <Button
               onClick={handleToggleTracking}
               variant={isTracking ? "destructive" : "default"}
-              disabled={!isLocalAiReady || isCapturing}
+              // 解析中に端末内 AI が「使えない」に変わっても（再確認・言語切替・モデルの退避）停止は押せるようにする
+              disabled={isCapturing || (!isTracking && !isLocalAiReady)}
               className={cn(
                 "flex items-center gap-2 shadow-md transition-all duration-200",
                 isTracking

@@ -176,16 +176,25 @@ export const showReminderNotification = async (
   return createNotification(title, body, `flownudge-reminder-${kind}`)
 }
 
-// 画面共有が意図せず切れたときの通知。
+// 画面共有が意図せず切れた（interrupted）・記録が止まっている（stalled）ときの通知。
 // 脱線通知のクールダウンやアプリ内オン/オフとは独立させている
-// （気付かないと解析が止まったままになるうえ、頻発する種類の通知ではないため）
+// （気付かないと解析が止まったままになるうえ、頻発する種類の通知ではないため）。
+// 2 画面が同時に切れたときなどの連発は、種類ごとの短いクールダウンで 1 回にまとめる。
+// 種類ごとに別タグにして、片方がもう片方を上書きしないようにする
+const captureNotifLastAt: Record<string, number> = {}
+const CAPTURE_NOTIF_MIN_GAP_MS = 10_000
+
 export const showCaptureInterruptedNotification = async (
   title: string,
   body: string,
+  kind: "interrupted" | "stalled" = "interrupted",
 ): Promise<ShowNotificationResult> => {
   if (!isNotificationSupported()) return { shown: false, reason: "unsupported" }
   if (Notification.permission !== "granted") return { shown: false, reason: "not-granted" }
-  return createNotification(title, body, "flownudge-capture-interrupted")
+  const now = Date.now()
+  if (now - (captureNotifLastAt[kind] ?? 0) < CAPTURE_NOTIF_MIN_GAP_MS) return { shown: false, reason: "cooldown" }
+  captureNotifLastAt[kind] = now
+  return createNotification(title, body, `flownudge-capture-${kind}`)
 }
 
 // 設定画面から「通知が届くか」を確かめるためのテスト通知。

@@ -97,6 +97,35 @@ interface StreamEntry {
 let screenIdCounter = 0
 const nextScreenId = () => `screen-${++screenIdCounter}-${Date.now()}`
 
+// video 要素に最初のフレームが来るまで待つ（上限あり）。play() の直後は videoWidth が 0 で最初のキャプチャが
+// 空振りし、実際の 1 枚目が次の周期（30 秒後）までずれていた。寸法が分かっても最初のフレームが黒いことが
+// あるので、描画済みのフレームも 1 枚待つ
+async function waitForFirstFrame(video: HTMLVideoElement, timeoutMs = 2_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  if (video.videoWidth === 0 || video.videoHeight === 0) {
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer)
+        video.removeEventListener("loadedmetadata", done)
+        video.removeEventListener("resize", done)
+        resolve()
+      }
+      const timer = setTimeout(done, Math.max(0, deadline - Date.now()))
+      video.addEventListener("loadedmetadata", done)
+      video.addEventListener("resize", done)
+    })
+  }
+  if (typeof video.requestVideoFrameCallback === "function") {
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, Math.max(0, deadline - Date.now()))
+      video.requestVideoFrameCallback(() => {
+        clearTimeout(timer)
+        resolve()
+      })
+    })
+  }
+}
+
 export function useScreenCapture(options: UseScreenCaptureOptions = {}) {
   const { interval = 30000, quality = 0.8, onCapture, onError, onInterrupted, onStalled } = options
 
@@ -444,7 +473,13 @@ export function useScreenCapture(options: UseScreenCaptureOptions = {}) {
   const watchdogTickRef = useRef<() => void>(() => {})
   watchdogTickRef.current = () => {
     if (streamsRef.current.length === 0) return
-    const { wokeFromSleep, stalled, next } = evaluateWatchdog(watchdogStateRef.current, Date.now(), intervalMsRef.current)
+    // 全トラックが muted（ディスプレイのスリープ・画面ロック等）なら映像の供給が止まっている。
+    // この間はキャプチャを見送っているので、停滞の判定は別の（長い）閾値で行う
+    const paused = streamsRef.current.every((e) => {
+      const track = e.stream.getVideoTracks()[0]
+      return !track || track.muted
+    })
+    const { wokeFromSleep, stalled, next } = evaluateWatchdog(watchdogStateRef.current, Date.now(), intervalMsRef.current, { paused })
     watchdogStateRef.current = next
     if (wokeFromSleep) {
       console.warn("[capture] watchdog: resumed after a long gap (sleep?); checking streams now")
@@ -572,10 +607,10 @@ export function useScreenCapture(options: UseScreenCaptureOptions = {}) {
       const used = new Set(streamsRef.current.map((e) => e.label))
       let label = 1
       while (used.has(label)) label++
-      registerStream(stream, label)
+      const entry = registerStream(stream, label)
       console.log(`✅ Added screen ${label} (${streamsRef.current.length} screens now)`)
-      // すぐ1枚撮って反映する（次のインターバルを待たない）
-      tickRef.current()
+      // すぐ1枚撮って反映する（次のインターバルを待たない。映像が来るまで少し待つ）
+      void waitForFirstFrame(entry.video).then(() => tickRef.current())
       return true
     } catch (error) {
       // キャンセル(AbortError)は正常系。その他も1画面運用へフォールバックする
@@ -670,12 +705,20 @@ export function useScreenCapture(options: UseScreenCaptureOptions = {}) {
       )
 
       setScreens([])
-      registerStream(stream, 1)
+      const entry = registerStream(stream, 1)
       setIsInterrupted(false)
 
-      // 最初のフレームをキャプチャ
+      // 最初のフレームをキャプチャ（video に映像が来るまで少し待つ）
       console.log("Capturing first frame...")
+      await waitForFirstFrame(entry.video)
       await captureTick()
+
+      // 最初のキャプチャ中にブラウザの「共有を停止」等で画面が無くなっていたら、タイマーを張らずに終わる
+      // （張ると空振りのタイマーが次の開始まで残る）
+      if (streamsRef.current.length === 0) {
+        console.warn("Screen share ended during the first capture; not starting timers")
+        return false
+      }
 
       // 定期キャプチャの開始
       console.log(`Starting interval capture every ${interval}ms`)
