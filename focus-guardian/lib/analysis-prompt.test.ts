@@ -651,3 +651,214 @@ test("normalizeAnalysis: FlowNudge だけの画面はモデルが脱線と答え
   assert.equal(r.distraction_check.reason, "")
   assert.equal(needsTaskMatchCheck(r, "unb)work"), false)
 })
+
+// ---- 2026-11-08 徹底レビューでの修正 ----
+
+test("detectLeisureSite: 「X線画像を閲覧」「X-ray」は X (Twitter) ではない（医療の文脈）。「Xのタイムライン閲覧」は従来どおり", () => {
+  assert.equal(detectLeisureSite({ apps: ["PACS"], activity: "X線画像を閲覧" }), null)
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "X-ray images viewing" }), null)
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "Xのタイムライン閲覧" }), "X (Twitter)")
+})
+
+test("detectLeisureSite: 予定作業「video call」「video meeting」は動画視聴の予定ではないので、YouTube は脱線のまま", () => {
+  assert.equal(detectLeisureSite({ apps: ["YouTube"] }, "video call with client"), "YouTube")
+  assert.equal(detectLeisureSite({ apps: ["YouTube"] }, "weekly video meeting"), "YouTube")
+  assert.equal(detectLeisureSite({ apps: ["YouTube"] }, "video editing"), null)
+  assert.equal(detectLeisureSite({ apps: ["YouTube"] }, "研修動画の視聴"), null)
+})
+
+test("parseTaskMatchAnswer: Markdown の強調や箇条書き（**Yes**・- no・# No.・> はい。）も読む", () => {
+  assert.equal(parseTaskMatchAnswer("**Yes**"), true)
+  assert.equal(parseTaskMatchAnswer("- no"), false)
+  assert.equal(parseTaskMatchAnswer("# No."), false)
+  assert.equal(parseTaskMatchAnswer("> はい。"), true)
+})
+
+test("normalizeAnalysis: apps が 1 本の文字列やオブジェクトで返っても配列にそろえ、サイト判定にも効く", () => {
+  const s = normalizeAnalysis(
+    { activity: "コード編集", apps: "VS Code, GitHub、Slack", distraction_check: { is_distracted: false, task_alignment: 0.9 } },
+    baseCtx(),
+  )
+  assert.deepEqual(s.applications, ["VS Code", "GitHub", "Slack"])
+  const o = normalizeAnalysis(
+    { activity: "コード編集", apps: [{ name: "VS Code" }, "GitHub", 3, " "], distraction_check: { is_distracted: false, task_alignment: 0.9 } },
+    baseCtx(),
+  )
+  assert.deepEqual(o.applications, ["VS Code", "GitHub"])
+  assert.equal(detectLeisureSite({ apps: "Chrome, YouTube" }), "YouTube")
+})
+
+test("normalizeAnalysis: activity も details と同じ上限で切り詰める（画面の文章が丸ごと入るのを防ぐ）", () => {
+  const r = normalizeAnalysis({ activity: "あ".repeat(60), distraction_check: { is_distracted: false, task_alignment: 0.9 } }, baseCtx())
+  assert.equal(Array.from(r.activity).length, 40)
+  assert.ok(r.activity.endsWith("…"))
+  const en = normalizeAnalysis(
+    { activity: "a".repeat(100), distraction_check: { is_distracted: false, task_alignment: 0.9 } },
+    baseCtx({ detailsMaxLength: 80 }),
+  )
+  assert.equal(en.activity.length, 80)
+  const short = normalizeAnalysis({ activity: "コード編集", distraction_check: { is_distracted: false, task_alignment: 0.9 } }, baseCtx())
+  assert.equal(short.activity, "コード編集")
+})
+
+test("normalizeAnalysis: サイトで脱線を確定した回は、作業種類を「娯楽」「業務以外のSNS」に揃える（一覧にあるとき）", () => {
+  const yt = normalizeAnalysis(
+    { activity: "動画視聴", apps: ["YouTube"], work_category: "リサーチ", distraction_check: { is_distracted: false, task_alignment: 0.8 } },
+    baseCtx(),
+  )
+  assert.equal(yt.distraction_check.is_distracted, true)
+  assert.equal(yt.work_category, "娯楽")
+  const x = normalizeAnalysis(
+    { activity: "SNS閲覧", apps: ["X"], work_category: "未分類", distraction_check: { is_distracted: true, task_alignment: 0.1 } },
+    baseCtx(),
+  )
+  assert.equal(x.work_category, "業務以外のSNS")
+  // 一覧にその表記が無ければ触らない
+  const custom = normalizeAnalysis(
+    { activity: "動画視聴", apps: ["YouTube"], work_category: "調査", distraction_check: { is_distracted: true, task_alignment: 0.1 } },
+    baseCtx({ categories: ["開発", "調査", "未分類"] }),
+  )
+  assert.equal(custom.work_category, "調査")
+  // モデルが既に脱線系の種類を付けていればそれを残す
+  const keep = normalizeAnalysis(
+    { activity: "SNS閲覧", apps: ["X"], work_category: "娯楽", distraction_check: { is_distracted: true, task_alignment: 0.1 } },
+    baseCtx(),
+  )
+  assert.equal(keep.work_category, "娯楽")
+  // 予定どおりの買い物（脱線ではない）は変えない
+  const planned = normalizeAnalysis(
+    { activity: "商品閲覧", apps: ["Amazon"], work_category: "リサーチ", distraction_check: { is_distracted: false, task_alignment: 0.9 } },
+    baseCtx({ currentTask: "日用品の買い物" }),
+  )
+  assert.equal(planned.work_category, "リサーチ")
+})
+
+test("buildTaskMatchPrompt: 英語のときは指示文が英語になり、例 2 つ・迷ったら yes・FlowNudge の規則・ルール欄が入る", () => {
+  const p = buildTaskMatchPrompt({
+    lang: "en",
+    currentTask: "Accounting: invoice processing",
+    activity: "Code editing",
+    details: "reading next.js code",
+    applications: ["VS Code"],
+    userRules: ["GitHub is work"],
+  })
+  assert.match(p, /Planned task: "Accounting: invoice processing"/)
+  assert.match(p, /Work on screen: Code editing \(reading next\.js code\) \/ Apps in use: VS Code/)
+  assert.match(p, /Answer no only when the work on screen is clearly a different job/)
+  assert.match(p, /cannot be sure it contradicts the planned task, answer yes/)
+  assert.match(p, /Example 1: planned task "ac\)flownudge system tuning"[\s\S]*so yes/)
+  assert.match(p, /Example 2: planned task "Accounting: invoice processing"[\s\S]*so no/)
+  assert.match(p, /FlowNudge screen \(this focus-support app\), answer yes/)
+  assert.match(p, /\[User-defined rules\][\s\S]*- GitHub is work/)
+  assert.match(p, /Answer with a single word: yes or no\.$/)
+  // 埋め込んだ予定作業・要約・ルール本文を除くと日本語が含まれない
+  const stripped = ["Accounting: invoice processing", "Code editing", "reading next.js code", "VS Code", "GitHub is work"].reduce(
+    (acc, v) => acc.split(v).join(""),
+    p,
+  )
+  assert.ok(!/[぀-ヿ一-鿿]/.test(stripped), "English prompt must not contain Japanese")
+  // ルール 0 件なら欄が出ない
+  assert.ok(!/User-defined rules/.test(buildTaskMatchPrompt({ lang: "en", currentTask: "x", activity: "a", details: "d", applications: [] })))
+  // 日本語版は lang 省略時と同じ文面
+  assert.equal(
+    buildTaskMatchPrompt({ lang: "ja", currentTask: "x", activity: "a", details: "d", applications: [] }),
+    buildTaskMatchPrompt({ currentTask: "x", activity: "a", details: "d", applications: [] }),
+  )
+})
+
+test("needsTaskMatchCheck: details だけで予定どおりの買い物と分かる回も 2 段目で覆さない（1 段目と同じ材料で判断する）", () => {
+  const r = normalizeAnalysis(
+    { activity: "商品閲覧", apps: ["Chrome"], details: "Amazonで日用品を見ている", distraction_check: { is_distracted: false, task_alignment: 0.9 } },
+    baseCtx({ currentTask: "日用品の買い物" }),
+  )
+  assert.equal(r.distraction_check.is_distracted, false)
+  assert.equal(needsTaskMatchCheck(r, "日用品の買い物"), false)
+})
+
+// ---- 予定作業の語が広すぎて、5ch・X・YouTube の脱線が「予定どおり」になっていた（2026-11-08 レビュー） ----
+
+test("detectLeisureSite: 「資料まとめ」「ブログ投稿」「映像検査」「buyer」のような予定では、娯楽サイトは脱線のまま", () => {
+  assert.equal(detectLeisureSite({ apps: ["5ch"], activity: "掲示板閲覧" }, "資料まとめ"), "5ch")
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "まとめサイト閲覧" }, "週報まとめ"), "まとめサイト")
+  assert.equal(detectLeisureSite({ apps: ["X"], activity: "Xのタイムライン閲覧" }, "ブログ投稿の執筆"), "X (Twitter)")
+  assert.equal(detectLeisureSite({ apps: ["Instagram"] }, "Social insurance paperwork"), "Instagram")
+  assert.equal(detectLeisureSite({ apps: ["TikTok"] }, "ソーシャルワーカー面談記録"), "TikTok")
+  assert.equal(detectLeisureSite({ apps: ["YouTube"] }, "映像検査レポート作成"), "YouTube")
+  assert.equal(detectLeisureSite({ apps: ["Amazon"], activity: "商品閲覧" }, "buyer persona research"), "Amazon")
+  // 言い切れる語はこれまでどおり予定どおりの活動になる
+  assert.equal(detectLeisureSite({ apps: ["5ch"] }, "掲示板の運用確認"), null)
+  assert.equal(detectLeisureSite({ apps: ["Instagram"] }, "SNS 投稿の作成"), null)
+  assert.equal(detectLeisureSite({ apps: ["Instagram"] }, "social media campaign"), null)
+  assert.equal(detectLeisureSite({ apps: ["YouTube"] }, "映像編集"), null)
+  assert.equal(detectLeisureSite({ apps: ["Amazon"], activity: "商品閲覧" }, "buy office supplies"), null)
+})
+
+test("normalizeAnalysis: 予定「資料まとめ」で 5ch を見ている回は、モデルの脱線判定が残り 2 段目も省かない", () => {
+  const r = normalizeAnalysis(
+    { activity: "掲示板閲覧", apps: ["5ch"], category: "distracted", distraction_check: { is_distracted: true, task_alignment: 0.1, reason: "掲示板" } },
+    baseCtx({ currentTask: "資料まとめ" }),
+  )
+  assert.equal(r.distraction_check.is_distracted, true)
+  assert.equal(r.category, "distracted")
+  assert.ok(r.focus_score <= 20)
+})
+
+test("detectLeisureSite: X は単独の語として見る（Browsing X・X feed は拾い、Mac OS X・X Window・X線は拾わない）", () => {
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "Browsing X" }), "X (Twitter)")
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "Scrolling the X feed" }), "X (Twitter)")
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "Viewing X timeline" }), "X (Twitter)")
+  assert.equal(detectLeisureSite({ apps: ["Mac OS X"] }), null)
+  assert.equal(detectLeisureSite({ apps: ["X Window System"] }), null)
+  assert.equal(detectLeisureSite({ apps: ["X.Org"] }), null)
+  assert.equal(detectLeisureSite({ apps: ["X-Plane 12"] }), null)
+  assert.equal(detectLeisureSite({ apps: ["Final Cut Pro X"] }), null)
+  // apps に「X」とだけ書かれても、活動名・要約が X 線なら X (Twitter) ではない
+  assert.equal(detectLeisureSite({ apps: ["X"], activity: "X線画像の閲覧" }), null)
+  assert.equal(detectLeisureSite({ apps: ["X"], activity: "画像閲覧", details: "胸部 X 線の画像を見ている" }), null)
+})
+
+test("detectLeisureSite: Facebook/Instagram の業務ツール（Ads Manager 等）や英語の業務文脈（ad campaign）は脱線にしない", () => {
+  assert.equal(detectLeisureSite({ apps: ["Facebook Ads Manager"] }), null)
+  assert.equal(detectLeisureSite({ apps: ["Meta Business Suite"] }), null)
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "Report review", details: "Overview of Facebook ad campaign results." }), null)
+  assert.equal(detectLeisureSite({ apps: ["Photoshop"], activity: "Editing Instagram post in Photoshop" }), null)
+  assert.equal(detectLeisureSite({ apps: ["Facebook"], activity: "Scrolling the feed" }), "Facebook")
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "Viewing Instagram" }), "Instagram")
+})
+
+test("isFlowNudgeScreen: 「FlowNudge のコード編集」は FlowNudge の画面ではない（予定が別業務なら脱線にできる）", () => {
+  assert.equal(isFlowNudgeScreen({ apps: ["VS Code"], activity: "FlowNudge のコード編集" }), false)
+  assert.equal(isFlowNudgeScreen({ apps: ["Chrome"], activity: "FlowNudge screen" }), true)
+  assert.equal(isFlowNudgeScreen({ apps: ["Chrome"], activity: "FlowNudge の画面" }), true)
+  assert.equal(isFlowNudgeScreen({ apps: ["Chrome"], activity: "FlowNudge の作業ログ確認" }), true)
+  const r = normalizeAnalysis(
+    { activity: "FlowNudge のコード編集", apps: ["VS Code"], distraction_check: { is_distracted: true, task_alignment: 0.2, reason: "別業務" } },
+    baseCtx({ currentTask: "経理の請求書処理" }),
+  )
+  assert.equal(r.distraction_check.is_distracted, true)
+})
+
+test("isUnusableAnalysis: 「一覧から」「例：」を含む普通の要約は使える（雛形の語はプロンプト固有の言い回しだけ）", () => {
+  assert.equal(isUnusableAnalysis({ ...GOOD, details: "受信トレイの一覧から未読メールを確認" }), false)
+  assert.equal(isUnusableAnalysis({ ...GOOD, details: "ファイル一覧からPDFを開いている" }), false)
+  assert.equal(isUnusableAnalysis({ ...GOOD, distraction_check: { ...GOOD.distraction_check, reason: "予定作業（例：資料作成）に関連" } }), false)
+  assert.equal(isUnusableAnalysis({ ...GOOD, activity: "次の一覧から最も近いものを1つ選び" }), true)
+  assert.equal(isUnusableAnalysis({ ...GOOD, details: "画面の内容を自分の言葉で簡潔に説明" }), true)
+})
+
+test("normalizeAnalysis: モデルが脱線と答えた回の集中度は 30 以下に揃える（脱線なのに 90 は矛盾）", () => {
+  const r = normalizeAnalysis({ activity: "資料閲覧", apps: ["Chrome"], distraction_check: { is_distracted: true, task_alignment: 0.9, reason: "別の資料" } }, baseCtx())
+  assert.equal(r.distraction_check.is_distracted, true)
+  assert.equal(r.focus_score, 30)
+  const ok = normalizeAnalysis({ activity: "資料閲覧", apps: ["Chrome"], distraction_check: { is_distracted: false, task_alignment: 0.9 } }, baseCtx())
+  assert.equal(ok.focus_score, 90)
+})
+
+test("parseTaskMatchAnswer: 語の境界で読み（Yesterday は不明）、前置き付きの短い回答（Answer: no）も読む", () => {
+  assert.equal(parseTaskMatchAnswer("Yesterday it was different"), null)
+  assert.equal(parseTaskMatchAnswer("None"), null)
+  assert.equal(parseTaskMatchAnswer("Answer: no"), false)
+  assert.equal(parseTaskMatchAnswer("Yes/No: yes"), true)
+  assert.equal(parseTaskMatchAnswer("判定: いいえ"), false)
+  assert.equal(parseTaskMatchAnswer("The planned task and the screen do not match, so the answer here is no, I think they differ."), null)
+})

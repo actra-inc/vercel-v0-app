@@ -138,6 +138,28 @@ export interface NormalizeContext {
   hasUserRules?: boolean
 }
 
+/**
+ * モデルが返した apps を文字列の配列にそろえる。配列が基本だが、スキーマ無しで投げているため
+ * "Chrome, VS Code" のような 1 本の文字列や [{"name": "Chrome"}] のようなオブジェクトで返る回に備える
+ */
+export function toAppList(raw: unknown): string[] {
+  const items: unknown[] = Array.isArray(raw)
+    ? raw
+    : typeof raw === "string"
+      ? raw.split(/[,、，;；／/\n]+/)
+      : []
+  return items
+    .map((a) => (typeof a === "string" ? a : a && typeof a === "object" && typeof (a as any).name === "string" ? (a as any).name : ""))
+    .map((a) => a.trim())
+    .filter((a) => a.length > 0)
+}
+
+/** 文字単位（サロゲートペア・絵文字を壊さない）で max 文字に切り詰め、切った印に … を付ける */
+function truncateChars(text: string, max: number): string {
+  const chars = Array.from(text)
+  return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : text
+}
+
 function normalizeForCompare(value: unknown): string {
   return typeof value === "string" ? value.trim().toLowerCase() : ""
 }
@@ -190,10 +212,17 @@ const LEISURE_SITE_PATTERNS: Array<[string, LeisureKind, RegExp, RegExp?]> = [
   ["Prime Video", "video", /prime\s*video|プライム\s*ビデオ/i],
   ["ABEMA", "video", /abema/i],
   ["TikTok", "sns", /tiktok/i],
-  ["Instagram", "sns", /instagram|インスタグラム/i],
-  ["Facebook", "sns", /facebook|フェイスブック/i],
-  // apps に「X」だけ、activity が「Xのタイムライン閲覧」のように出る（2026-10-22 実モデル確認）。Xcode・XD などは除く
-  ["X (Twitter)", "sns", /twitter|ツイッター|(?<![\w.-])x\.com\b|^\s*x(?![a-z0-9])/i],
+  ["Instagram", "sns", /instagram|インスタグラム/i, /ads?\s*manager|business\s*suite|meta\s*business|creator\s*studio|広告マネージャ/i],
+  ["Facebook", "sns", /facebook|フェイスブック/i, /ads?\s*manager|business\s*suite|meta\s*business|creator\s*studio|広告マネージャ/i],
+  // apps に「X」だけ、activity が「Xのタイムライン閲覧」「Browsing X」のように出る（2026-10-22 実モデル確認）。
+  // 単独の語としての X だけを見る（Xcode・XD・dropbox.com 等は語の途中なので当たらない）。
+  // 「Mac OS X」「X Window」のような製品名と、「X線」「X軸」のような医療・グラフの文脈は除外する
+  [
+    "X (Twitter)",
+    "sns",
+    /twitter|ツイッター|(?<![\w.-])x\.com\b|(?<![\w.-])x(?![\w.-])/i,
+    /os\s*x\b|final\s*cut|pro\s*x\b|iphone\s*x|model\s*x|x\s*window|x\s*server|x11|x\s*線|x-?ray|レントゲン|x\s*軸|x\s*axis/i,
+  ],
   ["ニコニコ", "video", /niconico|ニコニコ/i],
   ["Twitch", "video", /twitch/i],
   ["5ch", "forum", /(?<![\w.])5ch\b|５ちゃんねる|2ちゃんねる|2ch\.net/i],
@@ -209,17 +238,24 @@ const LEISURE_SITE_PATTERNS: Array<[string, LeisureKind, RegExp, RegExp?]> = [
 
 // activity にサイト名が出ても、閲覧・視聴・買い物を表す語と一緒のときだけ判定に使う
 // （「YouTube Data API の実装」「Amazon の請求書ダウンロード」のような業務の文脈を脱線にしないため）
-const LEISURE_ACTIVITY_VERB = /視聴|閲覧|見て|検索|購入|買い物|ショッピング|商品|動画|タイムライン|投稿|watch|brows|view|shop|scroll|feed/i
+const LEISURE_ACTIVITY_VERB = /視聴|閲覧|見て|検索|購入|買い物|ショッピング|商品|動画|タイムライン|投稿|watch|brows|\bview|\bshop|scroll|\bfeed\b/i
 
-const DETAILS_WORK_CONTEXT = /api|開発|実装|コード|プログラム|設定|管理画面|studio|広告|分析|運用|請求|invoice|develop|code|admin|analytics/i
+const DETAILS_WORK_CONTEXT =
+  /api|開発|実装|コード|プログラム|設定|管理画面|studio|広告|キャンペーン|マーケティング|分析|運用|請求|invoice|develop|code|admin|analytics|\bads?\b|campaign|marketing/i
+
+// 「X」が X (Twitter) ではなく X 線・X 軸を指している文脈（活動名と要約の全体で見る。apps に「X」だけが挙がる回に備える）
+const X_NOT_SNS_CONTEXT = /x\s*線|x-?ray|レントゲン|x\s*軸|x\s*axis/i
 
 // 予定作業そのものがその種類の活動を指すときは、サイトを見ていても脱線と確定しない
 // （2026-10-06 実画面テスト：予定作業「go back home, shopping」で Amazon を 7 回とも脱線と判定し警告音が鳴った）
+// 語は、その種類の活動を指すと言い切れるものだけにする。「まとめ」（資料まとめ）「投稿」（ブログ投稿）「映像」（映像検査）
+// 「buy」（buyer）のような広い語を入れると、5ch・X・YouTube の脱線が「予定どおり」として productive になってしまう（2026-11-08 レビュー）
 const TASK_KIND_PATTERNS: Record<LeisureKind, RegExp> = {
-  shopping: /買い物|買物|ショッピング|購入|通販|shopping|\bshop\b|\bbuy|purchase/i,
-  video: /動画|映像|映画|視聴|video|movie/i,
-  sns: /\bsns\b|ソーシャル|social|投稿|広報|ツイート|tweet/i,
-  forum: /掲示板|まとめ|forum/i,
+  shopping: /買い物|買物|ショッピング|購入|通販|shopping|\bshop\b|\bbuy(?:ing)?\b|purchase/i,
+  // 「video call」「video meeting」は動画視聴の予定ではないので除く（YouTube を見逃さないため）
+  video: /動画|映像(?!検査|診断)|映画|視聴|video(?!\s*(?:call|meeting|conference|chat))|movie/i,
+  sns: /\bsns\b|ソーシャルメディア|social\s*media|ツイート|tweet/i,
+  forum: /掲示板|まとめサイト|forum/i,
 }
 
 function taskCoversLeisure(currentTask: string, name: string, kind: LeisureKind): boolean {
@@ -237,8 +273,21 @@ function taskCoversLeisure(currentTask: string, name: string, kind: LeisureKind)
  * FlowNudge 自身の画面（過去の作業ログに「YouTube 視聴」等が並ぶ）では判定しない
  */
 export function detectLeisureSite(analysis: any, currentTask = ""): string | null {
+  return detectLeisureSiteInfo(analysis, currentTask)?.name ?? null
+}
+
+function detectLeisureSiteInfo(analysis: any, currentTask = ""): { name: string; kind: LeisureKind } | null {
   const site = findLeisureSite(analysis)
-  return site && !taskCoversLeisure(currentTask, site.name, site.kind) ? site.name : null
+  return site && !taskCoversLeisure(currentTask, site.name, site.kind) ? site : null
+}
+
+// サイトで脱線を確定した回に付ける作業種類（一覧にその表記があるときだけ）。
+// モデルは「リサーチ」「未分類」などを付けることがあり、作業内訳の集計で娯楽・SNS が過小になっていた
+const LEISURE_WORK_CATEGORY: Record<LeisureKind, string> = {
+  video: "娯楽",
+  shopping: "娯楽",
+  forum: "娯楽",
+  sns: "業務以外のSNS",
 }
 
 /** 予定作業が、画面に出ている娯楽系サイトそのもの・同じ種類の活動を指しているか（例：予定「買い物」で Amazon） */
@@ -251,14 +300,20 @@ export function isPlannedLeisure(analysis: any, currentTask: string): boolean {
  * FlowNudge 自身の画面か（プロンプトの優先順位 3）。活動名に FlowNudge とある、または読み取れたアプリが FlowNudge だけのとき。
  * ウィンドウ共有ではタブの見出しに「FlowNudge」が写り込むので、他のアプリ（X 等）と並んでいるだけでは FlowNudge の画面とみなさない
  */
+// プロンプトが指示する書き方「FlowNudge の画面」「FlowNudge screen」に近い活動名だけを FlowNudge 自身の画面とみなす。
+// 「FlowNudge のコード編集」は FlowNudge を作っている作業で、画面ではない（予定が別業務なら脱線にできなければならない）
+const FLOWNUDGE_SCREEN_PHRASE = /flownudge\s*(?:の|'s)?\s*(?:画面|screen|タブ|tab|アプリ|app|ダッシュボード|dashboard|作業ログ|設定画面|レポート画面)/i
+const DEV_CONTEXT = /コード|code|開発|develop|実装|デバッグ|debug|編集|edit|ソース|source|リポジトリ|repo|プルリク|pull\s*request|コミット|commit/i
+
 export function isFlowNudgeScreen(analysis: any): boolean {
-  const apps: string[] = Array.isArray(analysis?.apps) ? analysis.apps.filter((a: unknown): a is string => typeof a === "string" && a.trim() !== "") : []
+  const apps = toAppList(analysis?.apps)
   const activity = typeof analysis?.activity === "string" ? analysis.activity : ""
-  return /flownudge/i.test(activity) || (apps.length > 0 && apps.every((a) => /flownudge/i.test(a)))
+  const byActivity = FLOWNUDGE_SCREEN_PHRASE.test(activity) && !DEV_CONTEXT.test(activity)
+  return byActivity || (apps.length > 0 && apps.every((a) => /flownudge/i.test(a)))
 }
 
 function findLeisureSite(analysis: any): { name: string; kind: LeisureKind } | null {
-  const apps: string[] = Array.isArray(analysis?.apps) ? analysis.apps.filter((a: unknown): a is string => typeof a === "string") : []
+  const apps = toAppList(analysis?.apps)
   const activity = typeof analysis?.activity === "string" ? analysis.activity : ""
   if (isFlowNudgeScreen(analysis)) return null
   // タブの見出しなどに写り込んだ「FlowNudge」は判定から外す（X と並んでいても X として判定する）
@@ -270,8 +325,10 @@ function findLeisureSite(analysis: any): { name: string; kind: LeisureKind } | n
   for (const clause of details.split(/[。．.、,\n]/)) {
     if (LEISURE_ACTIVITY_VERB.test(clause) && !DETAILS_WORK_CONTEXT.test(clause)) candidates.push(clause)
   }
+  const xIsNotSns = X_NOT_SNS_CONTEXT.test(`${activity} ${details}`)
   for (const text of candidates) {
     for (const [name, kind, re, exclude] of LEISURE_SITE_PATTERNS) {
+      if (name === "X (Twitter)" && xIsNotSns) continue
       if (re.test(text) && !exclude?.test(text)) return { name, kind }
     }
   }
@@ -281,7 +338,10 @@ function findLeisureSite(analysis: any): { name: string; kind: LeisureKind } | n
 // モデルが画面を判定せず、プロンプトの説明文や雛形をそのまま返したときに出る語
 // （2026-10-22 実画面：activity が「画面で行われている主な活動（20文字以内。例：…）」の記録が 25 件中 23 件。
 //   脱線かどうかが読めず「集中度 50・脱線なし」で保存され、X なども素通りになった）
-const TEMPLATE_ECHO_MARKERS = /文字以内|例：|のどれか|のいずれか|0\.0〜1\.0|true か false|true\/false|書き写さない|一覧から|各項目の書き方/
+// 語はプロンプト固有の言い回しに限る（「一覧から」「例：」は「受信トレイの一覧から未読を確認」のような普通の要約にも出て、
+// 正常な回答を捨てていた。2026-11-08 レビュー）
+const TEMPLATE_ECHO_MARKERS =
+  /画面で行われている主な活動|文字以内|次の一覧から最も近い|のどれか1語|のいずれか|0\.0〜1\.0|true か false|true\/false|書き写さない|各項目の書き方|自分の言葉で簡潔に|最大5件|見えないものを推測/
 
 /**
  * 判定として使えない応答か（雛形の書き写し・脱線かどうかが真偽値で無い・活動名が無い）。
@@ -336,7 +396,7 @@ export function normalizeAnalysis(analysis: any, ctx: NormalizeContext): Analysi
   // アプリ名・活動名からコード側でも確定させる。2026-10-06 の実モデル確認で、Amazon の画面を
   // 「予定作業に関連」と誤答した例があったため。ユーザー定義ルールがあるときはルールを優先して適用しない
   // （「YouTube の講義動画は仕事」等のルールを潰さないため）
-  const leisureSite = ctx.hasUserRules ? null : detectLeisureSite(analysis, ctx.currentTask)
+  const leisureSite = ctx.hasUserRules ? null : detectLeisureSiteInfo(analysis, ctx.currentTask)
   if (leisureSite) isDistracted = true
   // 逆に、予定作業そのものが買い物・動画などで画面がそのサイトなら、モデルが脱線と答えても脱線にしない
   // （プロンプトの但し書きだけでは Nano が守らず、予定「go back home, shopping」で楽天を脱線と答えた。2026-10-06）
@@ -367,11 +427,18 @@ export function normalizeAnalysis(analysis: any, ctx: NormalizeContext): Analysi
     ? Math.min(taskAlignment, 0.2)
     : plannedLeisure || flowNudgeScreen
       ? Math.max(taskAlignment, 0.8)
-      : taskAlignment
+      : isDistracted
+        ? Math.min(taskAlignment, 0.3) // 脱線なのに一致度 0.9（集中度 90）のような矛盾を残さない
+        : taskAlignment
+  const leisureCategory = leisureSite
+    ? ctx.categories.find((c) => normalizeForCompare(c) === normalizeForCompare(LEISURE_WORK_CATEGORY[leisureSite.kind]))
+    : undefined
   const workCategory =
     !isDistracted && DISTRACTION_CATEGORY_NAMES.includes(validCategory)
       ? resolveFallbackWorkCategory(ctx.categories)
-      : validCategory
+      : leisureCategory && !DISTRACTION_CATEGORY_NAMES.includes(validCategory)
+        ? leisureCategory // サイトで脱線を確定した回は、娯楽・SNS の作業種類に揃える
+        : validCategory
   const distractionCheck = {
     ...(hasDistractionCheckObject ? analysis.distraction_check : {}),
     is_distracted: isDistracted,
@@ -398,30 +465,19 @@ export function normalizeAnalysis(analysis: any, ctx: NormalizeContext): Analysi
 
   // applications は TEXT[] 列のため、文字列のみに整形する。プロンプトの指示（最大5件）に合わせ、
   // 前後空白を除いて重複を落とし、5件までにする
-  const normalizedApps: string[] = Array.isArray(analysis?.apps)
-    ? [
-        ...new Set<string>(
-          analysis.apps
-            .filter((a: unknown): a is string => typeof a === "string")
-            .map((a: string) => a.trim())
-            .filter((a: string) => a.length > 0),
-        ),
-      ].slice(0, MAX_APPS)
-    : []
+  const normalizedApps: string[] = [...new Set<string>(toAppList(analysis?.apps))].slice(0, MAX_APPS)
 
   // details はプロンプトで文字数を指定しているが、モデルが守らないことがあるので切り詰める
   // （サロゲートペア・絵文字を壊さないよう、文字単位で数える）
   const rawDetails = typeof analysis?.details === "string" ? analysis.details.trim() : ""
   const maxDetails = ctx.detailsMaxLength ?? DEFAULT_DETAILS_MAX
-  const detailChars = Array.from(rawDetails)
-  const details = rawDetails
-    ? detailChars.length > maxDetails
-      ? detailChars.slice(0, maxDetails - 1).join("") + "…"
-      : rawDetails
-    : ctx.fallbackDetails
+  const details = rawDetails ? truncateChars(rawDetails, maxDetails) : ctx.fallbackDetails
+  // activity も同じ上限で切る（プロンプトは 20 文字以内。守らない回に画面の文章が丸ごと入り、
+  // 一覧の表示と週次レポートの本文に長文が流れるのを防ぐ）
+  const rawActivity = typeof analysis?.activity === "string" ? analysis.activity.trim() : ""
 
   return {
-    activity: typeof analysis?.activity === "string" && analysis.activity.trim() ? analysis.activity.trim() : ctx.fallbackActivity,
+    activity: rawActivity ? truncateChars(rawActivity, maxDetails) : ctx.fallbackActivity,
     category,
     work_category: workCategory,
     details,
@@ -446,6 +502,8 @@ export interface TaskMatchInput {
   applications: string[]
   /** 有効なユーザー定義ルール（0 件なら省略可）。ルールに当てはまる作業は一致扱いにする */
   userRules?: string[]
+  /** 指示文の言語（省略時は日本語）。英語 UI では予定作業・要約が英語なので指示も英語にする */
+  lang?: "ja" | "en"
 }
 
 /**
@@ -457,11 +515,12 @@ export interface TaskMatchInput {
 export function needsTaskMatchCheck(result: AnalysisResult, currentTask: string): boolean {
   if (!currentTask.trim() || result.distraction_check.is_distracted) return false
   // 予定作業どおりの買い物・動画など、FlowNudge 自身の画面（1 段目でコード側が確定した回）は、2 段目で覆さない
-  const shown = { apps: result.applications, activity: result.activity }
+  const shown = { apps: result.applications, activity: result.activity, details: result.details }
   return !isPlannedLeisure(shown, currentTask) && !isFlowNudgeScreen(shown)
 }
 
 export function buildTaskMatchPrompt(input: TaskMatchInput): string {
+  if (input.lang === "en") return buildTaskMatchPromptEn(input)
   const apps = input.applications.length > 0 ? `／使用アプリ: ${input.applications.join("、")}` : ""
   const rules = (input.userRules ?? []).map((r) => r.trim()).filter((r) => r.length > 0)
   const rulesNote =
@@ -493,11 +552,49 @@ no と答えるのは、画面の作業が予定作業と明らかに別の業�
 yes か no の1語だけで答えてください。`
 }
 
+// 英語版。日本語版と同じ規則・同じ例 2 つ（予定作業の名前だけ英語）。英語 UI では予定作業と要約が英語なので、
+// 日本語の指示と混ぜると見逃しが増えた（2026-10-06 実モデル確認：予定「Accounting: invoice processing」でコード編集を 4 回中 3 回見逃し）
+function buildTaskMatchPromptEn(input: TaskMatchInput): string {
+  const apps = input.applications.length > 0 ? ` / Apps in use: ${input.applications.join(", ")}` : ""
+  const rules = (input.userRules ?? []).map((r) => r.trim()).filter((r) => r.length > 0)
+  const rulesNote =
+    rules.length > 0
+      ? `
+
+[User-defined rules] If any of the following rules applies, give priority to the rule and answer yes.
+${rules.map((r) => `- ${r}`).join("\n")}`
+      : ""
+  return `Compare the planned task with the work currently shown on the screen.
+
+Planned task: "${input.currentTask}"
+Work on screen: ${input.activity} (${input.details})${apps}${rulesNote}
+
+Answer yes if the work on screen is the planned task itself, or work directly needed to carry out the planned task.
+Answer no only when the work on screen is clearly a different job or a different topic from the planned task.
+If the description is generic (e.g. code editing, web browsing, reading a document, checking chat) and you cannot be sure it contradicts the planned task, answer yes.
+Even if it looks like work, answer no when it is clearly a different job from the planned task.
+
+If the work on screen is checking the FlowNudge screen (this focus-support app), answer yes.
+
+Example 1: planned task "ac)flownudge system tuning", work on screen "Code editing (editing code in a code editor)"
+  → does not contradict the planned task, so yes
+Example 2: planned task "Accounting: invoice processing", work on screen "Code editing (reading next.js code)"
+  → clearly a different job, so no
+
+Answer with a single word: yes or no.`
+}
+
 /** 2 段目の回答を解釈する。yes→true（一致）、no→false（別作業）、読めなければ null（判定を変えない） */
 export function parseTaskMatchAnswer(text: string): boolean | null {
-  const s = (text || "").trim().toLowerCase().replace(/^[`"'「『\s]+/, "")
-  if (/^(yes|はい)/.test(s)) return true
-  if (/^(no|いいえ)/.test(s)) return false
+  // 先頭の引用符・括弧・Markdown の強調（**Yes**）・箇条書きの記号・空白を除いてから読む
+  const s = (text || "").trim().toLowerCase().replace(/^[`"'「『\s*_#>\-]+/, "")
+  if (/^(yes\b|はい)/.test(s)) return true
+  if (/^(no\b|いいえ)/.test(s)) return false
+  // 「Answer: no」「判定: いいえ」のように前置きが付いた短い回答は、最初に出てくる語で読む
+  if (Array.from(s).length <= 40) {
+    const m = s.match(/\b(yes|no)\b|はい|いいえ/)
+    if (m) return m[0] === "yes" || m[0] === "はい"
+  }
   return null
 }
 
