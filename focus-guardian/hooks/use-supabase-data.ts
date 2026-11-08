@@ -42,10 +42,47 @@ export function useSupabaseData() {
   const [workLogs, setWorkLogs] = useState<WorkLog[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // user_settings の取得に失敗したまま（＝設定が分からないまま）か。この状態で保存すると、判定ルール・作業種類・
+  // 週次設定（JSON 列は丸ごと置き換え）を既定値で上書きしてしまうため、保存を止める判断に使う
+  const [settingsLoadFailed, setSettingsLoadFailed] = useState(false)
+  const settingsLoadFailedRef = useRef(false)
+  const markSettingsLoadFailed = (failed: boolean) => {
+    settingsLoadFailedRef.current = failed
+    setSettingsLoadFailed(failed)
+  }
   const hasLoadedRef = useRef(false)
+  const userIdRef = useRef<string | null>(null)
+  const inFlightRef = useRef<Promise<void> | null>(null)
+
+  // 全データを初期状態に戻す（ログアウト時・別アカウントでのログイン時）。前のアカウントの設定・ログを見せ続けない
+  const resetData = useCallback(() => {
+    setUser(null)
+    setUserSettings(null)
+    setProjects([])
+    setTimeEntries([])
+    setWorkLogs([])
+    setError(null)
+    markSettingsLoadFailed(false)
+    userIdRef.current = null
+    hasLoadedRef.current = false
+    setLoading(true)
+  }, [])
 
   // useCallbackでloadUserDataをメモ化して、依存関係の問題を解決
   const loadUserData = useCallback(async () => {
+    // 同時に 2 回走らせない（?code= の交換と SIGNED_IN の両方から呼ばれると、user_settings の
+    // SELECT→INSERT が競合して行が重複し、以後の取得が失敗していた）
+    if (inFlightRef.current) return inFlightRef.current
+    const run = loadUserDataOnce()
+    inFlightRef.current = run
+    try {
+      await run
+    } finally {
+      inFlightRef.current = null
+    }
+  }, [])
+
+  const loadUserDataOnce = async () => {
     try {
       // 初回のみローディング表示（再フェッチ時はコンテンツを維持して画面共有を継続）
       if (!hasLoadedRef.current) {
@@ -60,6 +97,11 @@ export function useSupabaseData() {
         setLoading(false)
         return
       }
+      if (userIdRef.current && userIdRef.current !== currentUser.id) {
+        // 別のアカウントでログインし直した（別タブでの切り替え等）
+        resetData()
+      }
+      userIdRef.current = currentUser.id
 
       // public.users 行を担保する（upsertなので冪等）。
       // 全テーブルが REFERENCES public.users(id) を持つため、この行が無いと
@@ -94,9 +136,12 @@ export function useSupabaseData() {
           // 取得失敗（ネットワーク断・5xx・JWT失効など）は「未作成」と区別する。
           // ここで既定値を書き込むと、行が実在する場合にUPDATEされて
           // ユーザーのモデル・間隔設定が既定値へ巻き戻ってしまう。
-          // 何もせず次回ロードに任せる（表示は page.tsx 側のフォールバック既定値で動く）
+          // 何もせず次回ロードに任せる（表示は page.tsx 側のフォールバック既定値で動く）。
+          // 設定が分からない間は updateSettings も保存を拒む（既定値で上書きしないため）
           console.warn("Error loading settings (skipping init, will retry next load):", settingsError)
+          markSettingsLoadFailed(true)
         } else if (settings) {
+          markSettingsLoadFailed(false)
           // 移行対象は「一度も設定されていない（null/undefined）」場合のみ。
           // 空文字は「明示的にクリアした」印なので、他端末に残る旧localStorage値で
           // 復活させてはいけない
@@ -133,9 +178,11 @@ export function useSupabaseData() {
           }
         } else {
           // 行が確実に存在しない（error=null かつ data=null）場合のみ既定値を作成する
+          markSettingsLoadFailed(false)
+          // auto_sync_toggl は共用 DB に列が無く（2026-11-08 に PostgREST へ問い合わせて確認）、入れると
+          // 新規ユーザーの最初の行作成が 42703 で失敗していた。どこからも使っていないので送らない
           const defaultSettings = {
             capture_interval: DEFAULT_CAPTURE_INTERVAL_SECONDS,
-            auto_sync_toggl: false,
             // 端末に退避された値があれば初期作成時に取り込む
             ...(localCreds
               ? { toggl_api_token: localCreds.token, toggl_workspace_id: localCreds.workspaceId }
@@ -152,6 +199,7 @@ export function useSupabaseData() {
         }
       } catch (err) {
         console.warn("Settings error:", err)
+        markSettingsLoadFailed(true)
       }
 
       // Load projects
@@ -205,7 +253,7 @@ export function useSupabaseData() {
       hasLoadedRef.current = true
       setLoading(false)
     }
-  }, []) // 空の依存配列
+  }
 
   // Load initial data
   useEffect(() => {
@@ -219,6 +267,17 @@ export function useSupabaseData() {
     }
 
     console.log("🔄 updateSettings called with keys:", Object.keys(settings))
+
+    if (settingsLoadFailedRef.current && userSettings === null) {
+      // 設定を読めていない状態で保存すると、判定ルール・作業種類・週次設定を既定値で上書きしてしまう。
+      // 読み直しを始めて、この保存は拒む（UI は保存失敗として案内する）
+      void loadUserData()
+      const failure = new Error("Settings have not been loaded yet; refusing to overwrite them") as Error & {
+        failureCause?: SettingsWriteCause
+      }
+      failure.failureCause = "settings_unknown"
+      throw failure
+    }
 
     try {
       const { data, error } = await updateUserSettings(user.id, settings)
@@ -412,6 +471,8 @@ export function useSupabaseData() {
     workLogs,
     loading,
     error,
+    settingsLoadFailed,
+    resetData,
     updateSettings,
     addProject,
     editProject,

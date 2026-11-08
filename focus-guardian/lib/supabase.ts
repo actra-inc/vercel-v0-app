@@ -103,7 +103,8 @@ export interface UserSettings {
   toggl_api_token?: string
   toggl_workspace_id?: string
   capture_interval: number
-  auto_sync_toggl: boolean
+  /** 旧版の名残。共用 DB に列は無く、このブランチは読み書きしない */
+  auto_sync_toggl?: boolean
   /** 判定ルール（最大20件・各200文字。端末内 AI の解析プロンプトへ挿入される） */
   analysis_rules?: AnalysisRule[]
   /** 休憩・無操作リマインドの設定 */
@@ -184,12 +185,19 @@ export const createOrUpdateUser = async (user: any) => {
   return { data, error }
 }
 
-export const getUserSettings = async (userId: string) => {
-  // .single() は0行を PGRST116 エラーにするため「未作成」と「取得失敗」を
-  // 区別できない。maybeSingle() なら 0行 = { data: null, error: null }
-  const { data, error } = await supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle()
+// このブランチが使う user_settings の列。旧クラウド版が使う gemini_api_key / gemini_model は読まない
+// （テーブルは共用。列は残置しているが、このコードは読み書きしない。CLAUDE.md）。
+// 列は 2026-11-08 に PostgREST へ問い合わせて存在を確認済み（auto_sync_toggl は無いので外す）
+const USER_SETTINGS_COLUMNS =
+  "id, user_id, toggl_api_token, toggl_workspace_id, capture_interval, analysis_rules, nudge_preferences, weekly_report, activity_categories, created_at, updated_at"
 
-  return { data, error }
+export const getUserSettings = async (userId: string) => {
+  // .single() は0行を PGRST116 エラーにするため「未作成」と「取得失敗」を区別できない。
+  // .maybeSingle() も行が重複していると PGRST116 になる（書き込み側は重複を許容しているので、
+  // 読む側も 1 行に絞って読む。重複は過去の同時ロードで起こり得た）
+  const { data, error } = await supabase.from("user_settings").select(USER_SETTINGS_COLUMNS).eq("user_id", userId).limit(1)
+  const rows = data as any[] | null
+  return { data: (rows && rows.length > 0 ? rows[0] : null) as UserSettings | null, error }
 }
 
 /**
@@ -203,6 +211,7 @@ export type SettingsWriteCause =
   | "no_user_row" // public.users に行が無くFK違反
   | "rls_blocked" // RLSで弾かれた（0行更新を含む）
   | "network" // 通信断
+  | "settings_unknown" // 設定の読み込みに失敗したままで、上書き防止のため保存を拒んだ（hooks/use-supabase-data.ts）
   | "unknown"
 
 export interface SettingsWriteError {
@@ -362,8 +371,10 @@ export const diagnoseUserSettings = async (
   // 1. テーブルの存在
   const table = await supabase.from("user_settings").select("user_id").limit(1)
   if (table.error) {
+    // 分類できない失敗（JWT 失効・5xx 等）を「テーブルが無い」と決め打ちしない
+    // （決め打ちすると、呼び出し側がスキーマの問題とみなして Toggl のトークンを端末に平文で退避していた）
     const c = classifyDbError(table.error)
-    return { cause: c.cause === "unknown" ? "missing_table" : c.cause, detail: table.error.message, projectRef }
+    return { cause: c.cause, detail: table.error.message, projectRef }
   }
 
   // 2. 列の存在（列が無ければPostgRESTではなくPGが 42703 を返す）。

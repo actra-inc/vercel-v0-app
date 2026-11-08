@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Settings } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -74,10 +74,18 @@ export function AppSettings({
     setSlackUrlDraft(weeklyReport.slackWebhookUrl ?? "")
   }, [weeklyReport.slackWebhookUrl])
 
+  // 連続して変えたとき、前の保存が返る前の古い props から次の値を組むと先の変更が消える（最後の書き込みが勝つ）。
+  // 直近に送った値を基準にして組む
+  const latestWeeklyRef = useRef(weeklyReport)
+  useEffect(() => {
+    latestWeeklyRef.current = weeklyReport
+  }, [weeklyReport])
   const handleWeeklyChange = async (patch: Partial<WeeklyReportSettings>) => {
     setWrSaveError(false)
+    const next = { ...latestWeeklyRef.current, ...patch }
+    latestWeeklyRef.current = next
     try {
-      await onWeeklyReportChange?.({ ...weeklyReport, ...patch })
+      await onWeeklyReportChange?.(next)
     } catch (e) {
       console.warn("Failed to save weekly report settings:", e)
       setWrSaveError(true)
@@ -129,16 +137,34 @@ export function AppSettings({
       setWrTesting(false)
     }
   }
+  const latestNudgeRef = useRef(nudgePreferences)
+  useEffect(() => {
+    latestNudgeRef.current = nudgePreferences
+  }, [nudgePreferences])
   const handleNudgeChange = async (patch: Partial<NudgePreferences>) => {
     setNudgeSaveError(false)
+    const next = { ...latestNudgeRef.current, ...patch }
+    latestNudgeRef.current = next
     try {
-      const result = await onNudgePreferencesChange?.({ ...nudgePreferences, ...patch })
+      const result = await onNudgePreferencesChange?.(next)
       setNudgeSavedLocal(!!result && result.stored === "local")
     } catch (e) {
       // 列が無い環境（align-schema未実行）では保存に失敗する。
       // 機能自体はローカル既定値で動き続けるため、案内だけ出す
       console.warn("Failed to save nudge preferences:", e)
       setNudgeSaveError(true)
+    }
+  }
+
+  // キャプチャ間隔の保存失敗は、以前は何も表示されず選択が元に戻るだけだった
+  const [intervalSaveError, setIntervalSaveError] = useState(false)
+  const handleIntervalChange = async (value: string) => {
+    setIntervalSaveError(false)
+    try {
+      await onCaptureIntervalChange(Number(value))
+    } catch (e) {
+      console.warn("Failed to save capture interval:", e)
+      setIntervalSaveError(true)
     }
   }
 
@@ -194,7 +220,7 @@ export function AppSettings({
           <Label htmlFor="capture-interval">{t('as_captureInterval')}</Label>
           <Select
             value={captureInterval.toString()}
-            onValueChange={(value) => onCaptureIntervalChange(Number(value))}
+            onValueChange={(value) => void handleIntervalChange(value)}
           >
             <SelectTrigger id="capture-interval">
               <SelectValue />
@@ -213,8 +239,9 @@ export function AppSettings({
               <SelectItem value="300">{t('as_every5m')}</SelectItem>
             </SelectContent>
           </Select>
+          {intervalSaveError && <p className="text-xs text-red-600">{t('as_saveFailed')}</p>}
           <p className="text-xs text-gray-500">{t('as_intervalHint')}</p>
-          {/* 端末内 AI の判定時間ぶん、実際の記録間隔は設定より長くなる（2026-10-05 実測: 30 秒設定で平均 77 秒） */}
+          {/* 端末内 AI の判定時間ぶん、実際の記録間隔は設定より長くなることがある（2026-10-06 実画面テスト: 判定 12〜20 秒、記録間隔の多くは 30〜60 秒） */}
           <p className="text-xs text-gray-500">{t('as_intervalActualNote')}</p>
         </div>
 

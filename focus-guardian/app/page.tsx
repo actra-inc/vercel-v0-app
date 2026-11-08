@@ -16,7 +16,7 @@ import {
   clearTogglCredentials,
 } from "@/lib/toggl-credentials"
 import { TimeTracker } from "@/components/time-tracker"
-import { WorkLogPanel } from "@/components/work-log-panel"
+import { WorkLogPanel, type WorkLogPanelHandle } from "@/components/work-log-panel"
 import { SettingsPanel } from "@/components/settings-panel"
 import { ReportsTab } from "@/components/reports-tab"
 import { Button } from "@/components/ui/button"
@@ -98,6 +98,8 @@ const Page = () => {
     setCurrentTab("settings")
   }, [])
   const screenSessionStartRef = useRef<{ time: Date; task: string } | null>(null)
+  // ログアウト前に画面共有を止めるための取っ手（止めずにアンマウントすると中断の警告音・通知が出る）
+  const workLogPanelRef = useRef<WorkLogPanelHandle>(null)
   // 作業種類カテゴリ。正は user_settings.activity_categories（DB・端末間同期）。
   // 旧仕様のlocalStorage（ユーザー非依存キー）は初回にDBへ移行する。
   // DBに保存できない環境（列未追加）ではユーザースコープのlocalStorageへ退避する
@@ -127,6 +129,8 @@ const Page = () => {
     projects,
     workLogs,
     loading,
+    settingsLoadFailed,
+    resetData,
     updateSettings,
     addProject,
     editProject,
@@ -271,6 +275,10 @@ const Page = () => {
         // TOKEN_REFRESHED や タブ復帰時の SIGNED_IN 再発火では refreshData を呼ばない
         if (event === "SIGNED_IN" && session && !wasLoggedIn) {
           refreshData()
+        }
+        // ログアウト（別タブからも含む）では前のアカウントの設定・ログをメモリに残さない
+        if (event === "SIGNED_OUT") {
+          resetData()
         }
       }
     })
@@ -427,8 +435,18 @@ const Page = () => {
   // DB に保存先の列が無い環境では、この端末に退避した設定を使う（lib/nudge-local.ts）
   const [localNudge, setLocalNudge] = useState<NudgePreferences | null>(null)
   useEffect(() => {
-    setLocalNudge(user?.id ? readLocalNudgePreferences(user.id) : null)
-  }, [user?.id])
+    if (!user?.id) {
+      setLocalNudge(null)
+      return
+    }
+    if (userSettings?.nudge_preferences != null) {
+      // DB に値があれば端末の退避コピーは要らない（別の端末が先に保存した場合に、古いコピーが残り続けないように）
+      clearLocalNudgePreferences(user.id)
+      setLocalNudge(null)
+      return
+    }
+    setLocalNudge(readLocalNudgePreferences(user.id))
+  }, [user?.id, userSettings?.nudge_preferences])
   const nudgePreferences = useMemo(
     () =>
       userSettings?.nudge_preferences != null
@@ -438,6 +456,8 @@ const Page = () => {
   )
 
   const handleSignOut = useCallback(async () => {
+    // 解析中なら先に画面共有を止める（アンマウントで止まると「画面共有が切れました」の警告音・通知が出る）
+    workLogPanelRef.current?.stopCapture()
     await supabase.auth.signOut()
     setIsLoggedIn(false)
   }, [])
@@ -801,6 +821,15 @@ const Page = () => {
       </header>
 
       <main className="container mx-auto px-4 py-6">
+        {/* 設定を読み込めていない間は保存を拒むので、その理由と再読み込みの導線を出す */}
+        {settingsLoadFailed && !userSettings && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <span className="flex-1">{t('page_settingsLoadFailed')}</span>
+            <Button size="sm" variant="outline" onClick={() => void refreshData()}>
+              {t('page_settingsRetry')}
+            </Button>
+          </div>
+        )}
         <Tabs value={currentTab} onValueChange={setCurrentTab} className="space-y-4">
           <TabsList className="bg-white/80 backdrop-blur-sm border shadow-sm">
             <TabsTrigger value="logs" className="gap-2">
@@ -843,6 +872,7 @@ const Page = () => {
               {/* 右側: 作業ログパネル */}
               <div>
                 <WorkLogPanel
+                  ref={workLogPanelRef}
                   currentTask={currentTask}
                   captureInterval={userSettings?.capture_interval || DEFAULT_CAPTURE_INTERVAL_SECONDS}
                   workLogs={workLogs as any}

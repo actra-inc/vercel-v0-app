@@ -78,8 +78,12 @@ export async function GET(request: Request) {
     const tz = safeTimeZone(wr.timezone)
     const lang = normalizeReportLanguage(wr.language)
 
-    const range = lastWeekRange(now, tz)
-    const prevRange = lastWeekRange(new Date(now.getTime() - WEEK_MS), tz)
+    // cron は月曜 0:00 UTC に動く。UTC より西の時間帯（America/* 等）ではまだ日曜なので、利用者の壁時計で
+    // 「先週」を取ると 1 週前の週になっていた。半日進めた時刻で週を決める（UTC-12〜UTC+14 のどこでも
+    // 「いま終わった週」になる。UTC+14 の月曜 14:00 + 12h = 火曜 02:00 でも同じ週）
+    const weekAnchor = new Date(now.getTime() + 12 * 60 * 60 * 1000)
+    const range = lastWeekRange(weekAnchor, tz)
+    const prevRange = lastWeekRange(new Date(weekAnchor.getTime() - WEEK_MS), tz)
     const digest = await buildWeeklyDigest(admin, row.user_id, row, range, prevRange, lang)
 
     let delivered = false
