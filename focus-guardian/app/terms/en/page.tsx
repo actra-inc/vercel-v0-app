@@ -40,6 +40,7 @@ export default function TermsEnPage() {
               <li>Fetching and displaying tracked time via Toggl Track integration</li>
               <li>Detecting off-task behavior through on-device screen analysis (browser built-in AI) and sending notifications</li>
               <li>Recording and managing work logs</li>
+              <li>Optional weekly report delivery summarizing your work logs (email or Slack)</li>
             </ul>
           </section>
 
@@ -100,7 +101,9 @@ export default function TermsEnPage() {
                 >
                   Google Account Permissions page
                 </a>
-                . Upon revocation, all Google-related data held by the Company will be promptly deleted.
+                . Upon revocation, the Service stops fetching your Google Calendar events. Account information
+                already stored by the Company (name, email address, etc.) is deleted through the account deletion
+                procedure described in the Privacy Policy.
               </li>
               <li>
                 The Company's use of Google data complies with the{" "}

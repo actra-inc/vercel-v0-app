@@ -177,9 +177,10 @@ export default function PrivacyEnPage() {
               external AI service, including Google (per Chrome, no data is sent to Google or any third party
               when the built-in model is used). The image is never saved anywhere; it is only held temporarily in
               your browser's memory to display the work log list and disappears when you close the page. We store
-              only the resulting text (activity name, category, focus score, application names, and a short
-              summary of roughly 40 characters) as a work log in your account (Supabase). Summary reports and
-              daily reports are also generated on your device from your stored work logs. If you turn on the
+              only the resulting text (activity name, category, work type, confidence, focus score, application
+              names, and a short summary of roughly 40 characters in Japanese or 80 in English) as a work log in
+              your account (Supabase). Summary reports and daily reports are also generated on your device from
+              your stored work logs, and the generated text is stored alongside your work logs. If you turn on the
               optional weekly report, our server compiles a summary from your work logs (total work time, average
               focus, share of productive logs, number of distractions, the activity names of your top three
               distractions, and time by work type) and sends it to your registered email address (via Resend) or
@@ -249,8 +250,9 @@ export default function PrivacyEnPage() {
                   address and the weekly report body)</li>
                 </ul>
                 If you enable weekly report delivery to Slack, the report body is sent to the Incoming Webhook of
-                the Slack workspace you registered. Screen images and screen analysis data are never sent to any
-                of these providers.
+                the Slack workspace you registered. Screen images and the data used for screen analysis (screenshots and
+                the content shown on your screen) are never sent to any of these providers; the aggregated figures and
+                top distraction activity names included in the weekly report body are described in 1-4.
               </li>
             </ul>
           </section>
@@ -341,9 +343,10 @@ export default function PrivacyEnPage() {
                 <strong>Session cookie:</strong> Maintaining your logged-in state (up to 30 days)
               </li>
               <li>
-                <strong>Local storage:</strong> Storing user preferences such as the display language and a
-                backup copy of your work-type categories (Toggl credentials are kept here temporarily only when
-                they cannot be saved to the database)
+                <strong>Local storage:</strong> Storing user preferences such as the display language, backup
+                copies of your work-type categories and break/idle reminder settings, and the history of task
+                names you entered in the manual timer (Toggl credentials are kept here temporarily only when they
+                cannot be saved to the database)
               </li>
               <li>
                 <strong>Analytics:</strong> We use Vercel Web Analytics to measure page views in aggregate to

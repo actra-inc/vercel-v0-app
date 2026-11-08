@@ -39,6 +39,7 @@ export default function TermsPage() {
               <li>Toggl Track と連携した作業時間の取得・表示機能</li>
               <li>画面の端末内解析（ブラウザ内蔵 AI）による作業脱線検知・通知機能</li>
               <li>作業ログの記録・管理機能</li>
+              <li>作業ログの集計を週次レポートとして配信する機能（任意。メールまたは Slack）</li>
             </ul>
           </section>
 
@@ -85,7 +86,7 @@ export default function TermsPage() {
               </li>
               <li>
                 ユーザーはいつでも <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Google アカウントのアクセス許可管理ページ</a> から本サービスの連携を解除できます。
-                連携を解除した場合、当社が保有するユーザーの Google 関連データは速やかに削除されます。
+                連携を解除した場合、本サービスは Google カレンダーの予定を取得しなくなります。当社に保存済みのアカウント情報（氏名・メールアドレス等）の削除は、プライバシーポリシーに定めるアカウント削除の手続きで行います。
               </li>
               <li>
                 本サービスにおける Google データの取り扱いは、
