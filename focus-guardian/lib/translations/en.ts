@@ -239,6 +239,7 @@ export const en: Record<TranslationKey, string> = {
   as_breakReminder: 'Break reminder',
   as_breakReminderHint: 'Suggests a break when you have worked past the set duration (snoozable)',
   as_idleReminder: 'Idle reminder',
+  as_nudgeSavedLocal: 'Saved on this device (browser). The database has no column for this setting yet, so it will not apply on other devices or browsers.',
   as_idleReminderHint: 'Notifies you once when the screen has not changed for the set duration (phone / away-from-desk)',
   as_minutes: '{n} min',
   as_saveFailed: 'Could not save the settings. If the database is missing columns, run scripts/align-schema-with-code.sql in Supabase (defaults are used until saved).',

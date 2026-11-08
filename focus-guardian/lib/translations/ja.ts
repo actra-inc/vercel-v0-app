@@ -237,6 +237,7 @@ export const ja = {
   as_breakReminder: '休憩リマインド',
   as_breakReminderHint: '連続作業が設定時間を超えたら、休憩を提案します（スヌーズ可）',
   as_idleReminder: '無操作リマインド',
+  as_nudgeSavedLocal: 'この端末（ブラウザ）に保存しました。データベースに保存先の列が無いため、別の端末やブラウザには反映されません。',
   as_idleReminderHint: '画面が設定時間動いていないとき「作業に戻りましょう」と1回だけ知らせます（スマホ・離席対策）',
   as_minutes: '{n}分',
   as_saveFailed: '設定を保存できませんでした。データベースに列が不足している場合は、Supabaseで scripts/align-schema-with-code.sql を実行してください（保存されるまでは既定値で動作します）。',

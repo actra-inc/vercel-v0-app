@@ -26,7 +26,8 @@ import { Settings, LogOut, Activity, FileText, BarChart3, Camera, Brain, Calenda
 import { ActivityBreakdown, DEFAULT_CATEGORIES, type ActivityCategory } from "@/components/activity-breakdown"
 import { VersionBadge } from "@/components/version-badge"
 import { useTranslation } from "@/lib/i18n"
-import { DEFAULT_CAPTURE_INTERVAL_SECONDS, normalizeNudgePreferences } from "@/lib/config"
+import { DEFAULT_CAPTURE_INTERVAL_SECONDS, normalizeNudgePreferences, type NudgePreferences } from "@/lib/config"
+import { clearLocalNudgePreferences, readLocalNudgePreferences, writeLocalNudgePreferences } from "@/lib/nudge-local"
 import { generateDailyReportLocal, generateSummaryReportLocal } from "@/lib/local-reports"
 
 // ---- 作業種類カテゴリの端末退避（DBが正。ここは移行元とフォールバック） ----
@@ -423,9 +424,17 @@ const Page = () => {
   }, [loading, user, userSettings?.weekly_report, language, updateSettings])
 
   // 休憩・無操作リマインドの設定（DB値を正規化。列が無くても既定値で動く）
+  // DB に保存先の列が無い環境では、この端末に退避した設定を使う（lib/nudge-local.ts）
+  const [localNudge, setLocalNudge] = useState<NudgePreferences | null>(null)
+  useEffect(() => {
+    setLocalNudge(user?.id ? readLocalNudgePreferences(user.id) : null)
+  }, [user?.id])
   const nudgePreferences = useMemo(
-    () => normalizeNudgePreferences(userSettings?.nudge_preferences),
-    [userSettings?.nudge_preferences],
+    () =>
+      userSettings?.nudge_preferences != null
+        ? normalizeNudgePreferences(userSettings.nudge_preferences)
+        : localNudge ?? normalizeNudgePreferences(undefined),
+    [userSettings?.nudge_preferences, localNudge],
   )
 
   const handleSignOut = useCallback(async () => {
@@ -885,7 +894,22 @@ const Page = () => {
               }}
               nudgePreferences={nudgePreferences}
               onNudgePreferencesChange={async (prefs) => {
-                await updateSettings({ nudge_preferences: prefs })
+                try {
+                  await updateSettings({ nudge_preferences: prefs })
+                  if (user?.id) clearLocalNudgePreferences(user.id)
+                  setLocalNudge(null)
+                  return { stored: "db" as const }
+                } catch (error: any) {
+                  // DB 側のスキーマが原因（列が無い等）なら、この端末へ退避して設定を効かせる
+                  const cause = error?.failureCause
+                  const schemaIssue =
+                    cause === "missing_column" || cause === "missing_table" || cause === "stale_schema_cache"
+                  if (schemaIssue && user?.id && writeLocalNudgePreferences(user.id, prefs)) {
+                    setLocalNudge(prefs)
+                    return { stored: "local" as const }
+                  }
+                  throw error
+                }
               }}
               analysisRules={analysisRules}
               onAnalysisRulesChange={handleAnalysisRulesChange}

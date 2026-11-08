@@ -25,7 +25,7 @@ interface SettingsPanelProps {
   onTogglCredentialsChange: (token: string, workspaceId: string) => void | Promise<TogglSaveResult | void>
   onCaptureIntervalChange: (interval: number) => void
   nudgePreferences?: NudgePreferences
-  onNudgePreferencesChange?: (prefs: NudgePreferences) => void | Promise<void>
+  onNudgePreferencesChange?: (prefs: NudgePreferences) => void | Promise<void | { stored: "db" | "local" }>
   analysisRules?: AnalysisRule[]
   onAnalysisRulesChange?: (rules: AnalysisRule[]) => void | Promise<void>
   weeklyReport?: WeeklyReportSettings

@@ -23,7 +23,7 @@ interface AppSettingsProps {
   captureInterval: number
   onCaptureIntervalChange: (interval: number) => void
   nudgePreferences?: NudgePreferences
-  onNudgePreferencesChange?: (prefs: NudgePreferences) => void | Promise<void>
+  onNudgePreferencesChange?: (prefs: NudgePreferences) => void | Promise<void | { stored: "db" | "local" }>
   weeklyReport?: WeeklyReportSettings
   onWeeklyReportChange?: (settings: WeeklyReportSettings) => void | Promise<void>
 }
@@ -62,6 +62,7 @@ export function AppSettings({
 
   // 通知が実際に届くかをその場で確認する（届かない場合の切り分け用）
   const [nudgeSaveError, setNudgeSaveError] = useState(false)
+  const [nudgeSavedLocal, setNudgeSavedLocal] = useState(false)
 
   // 週次レポート配信
   const [wrSaveError, setWrSaveError] = useState(false)
@@ -131,7 +132,8 @@ export function AppSettings({
   const handleNudgeChange = async (patch: Partial<NudgePreferences>) => {
     setNudgeSaveError(false)
     try {
-      await onNudgePreferencesChange?.({ ...nudgePreferences, ...patch })
+      const result = await onNudgePreferencesChange?.({ ...nudgePreferences, ...patch })
+      setNudgeSavedLocal(!!result && result.stored === "local")
     } catch (e) {
       // 列が無い環境（align-schema未実行）では保存に失敗する。
       // 機能自体はローカル既定値で動き続けるため、案内だけ出す
@@ -299,6 +301,7 @@ export function AppSettings({
           </div>
 
           {nudgeSaveError && <p className="text-xs text-red-600">{t('as_saveFailed')}</p>}
+          {!nudgeSaveError && nudgeSavedLocal && <p className="text-xs text-amber-700">{t('as_nudgeSavedLocal')}</p>}
         </div>
 
         {/* 週次レポート配信 */}
