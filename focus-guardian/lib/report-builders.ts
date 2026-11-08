@@ -110,13 +110,27 @@ const SUMMARY_TEXT = {
 export function generateFallbackSummaryReport(logs: SummarySourceLog[], lang: ReportLang = "ja"): SummaryReportData {
   const T = SUMMARY_TEXT[lang]
   const total = logs.length
+  if (total === 0) {
+    // 呼び出し元は 3 件未満で止めるが、エクスポートされた純関数として 0 件でも NaN を返さない
+    return {
+      summary: T.summary(0, 0, 0, 0, "-", 0),
+      productivity_analysis: T.productivityLow(0),
+      focus_trend: T.focusLow,
+      distraction_summary: T.noDistraction,
+      time_distribution: { productive_time: 0, distracted_time: 0, neutral_time: 0 },
+      key_findings: [T.findingCounts(0, 0, 0, 0), T.findingFocus(0), T.findingFallback],
+      recommendations: [T.recKeep],
+      overall_score: 0,
+    }
+  }
   const productive = logs.filter((l) => l.category === "productive").length
   const distracted = logs.filter((l) => l.category === "distracted").length
   const neutral = total - productive - distracted
 
   const productivePct = Math.round((productive / total) * 100)
   const distractedPct = Math.round((distracted / total) * 100)
-  const neutralPct = 100 - productivePct - distractedPct
+  // 丸めの都合で負にならないようにする（101 件 / 99 件のような比率で -1 になった）
+  const neutralPct = Math.max(0, 100 - productivePct - distractedPct)
 
   const avgFocus = Math.round(logs.reduce((sum, l) => sum + (l.focus_score ?? 50), 0) / total)
 
@@ -200,7 +214,7 @@ export function normalizeSummaryReport(raw: any, logs: SummarySourceLog[], lang:
 export function buildSummaryReportPrompt(logs: SummarySourceLog[], timeZone: string, lang: ReportLang): string {
   const block = (log: SummarySourceLog, i: number) =>
     `【作業ログ${i + 1}】
-- 時刻: ${new Date(log.timestamp).toLocaleString("ja-JP", { timeZone })}
+- 時刻: ${new Date(log.timestamp).toLocaleString(localeOf(lang), { timeZone })}
 - 活動: ${log.activity}
 - カテゴリ: ${log.category}
 - 詳細: ${log.details}
@@ -297,8 +311,12 @@ export function sampleDailyLogs<T extends { timestamp: string }>(logs: T[]): { l
   return { logs: sampled, totalCount }
 }
 
-export const formatLogTime = (iso: string, timeZone: string) =>
-  new Date(iso).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", timeZone })
+// 時刻の表記は出力言語に合わせる（英語のレポートに「2026/10/4 9:00:00」のような和式表記を混ぜない）。
+// 時刻は日英とも 24 時間表記（タイムラインの「09:00〜10:30」と揃える）
+const localeOf = (lang: ReportLang) => (lang === "en" ? "en-US" : "ja-JP")
+
+export const formatLogTime = (iso: string, timeZone: string, lang: ReportLang = "ja") =>
+  new Date(iso).toLocaleTimeString(localeOf(lang), { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone })
 
 const DAILY_TEXT = {
   ja: {
@@ -372,7 +390,7 @@ export function generateFallbackDailyReport(
   const T = DAILY_TEXT[lang]
   const sorted = [...logs].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
   const timeline: TimelineItem[] = sorted.map((log) => ({
-    time: formatLogTime(log.timestamp, timeZone),
+    time: formatLogTime(log.timestamp, timeZone, lang),
     activity: log.activity || T.defaultActivity,
     detail: (log.details || "").slice(0, 80),
   }))
@@ -429,7 +447,7 @@ export function normalizeDailyReport(
 export function buildDailyReportPrompt(logs: DailySourceLog[], reportDate: string, timeZone: string, lang: ReportLang): string {
   const logLines = logs
     .map((log) => {
-      const time = formatLogTime(log.timestamp, timeZone)
+      const time = formatLogTime(log.timestamp, timeZone, lang)
       const apps = log.applications?.length ? ` [使用アプリ: ${log.applications.join(", ")}]` : ""
       return `- ${time} 【${log.activity}】(${log.category}${log.work_category ? `/${log.work_category}` : ""}) ${(log.details || "").slice(0, 120)}${apps}`
     })

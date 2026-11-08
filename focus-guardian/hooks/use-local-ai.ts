@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import {
+  disposeLocalAi,
   ensureLocalAiReady,
   getLocalAiState,
   refreshLocalAiAvailability,
@@ -17,6 +18,9 @@ export function useLocalAi(lang: "ja" | "en") {
 
   useEffect(() => {
     const unsubscribe = subscribeLocalAi(setState)
+    // 言語を切り替えたら前の言語のベースセッションは解放する（ja と en の 2 本を抱え続けない）。
+    // 今の言語のものは残す。複数の画面がこの hook を使っていても同じ言語なので何度呼んでも同じ結果
+    disposeLocalAi({ keepLang: lang })
     void refreshLocalAiAvailability(lang)
     return unsubscribe
   }, [lang])

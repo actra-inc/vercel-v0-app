@@ -81,6 +81,9 @@ export async function refreshLocalAiAvailability(lang: "ja" | "en"): Promise<Loc
 const baseSessions = new Map<string, LanguageModelSession>()
 // 作成中のセッションも言語ごとに持つ（共有だと、ja の作成中に en の推論が ja のセッションに相乗りしていた）
 const creating = new Map<string, Promise<LanguageModelSession>>()
+// 言語ごとの世代番号。disposeLocalAi で進め、進んだ後に完了した作成は使わずに捨てる
+// （解放したはずの言語のセッションが、作成中だったものの完了で復活しないようにする）
+const generations = new Map<string, number>()
 
 /** 相乗りした側にも自分の signal（タイムアウト・中断）を効かせる。元の Promise 自体は止めない */
 function raceAbort<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {
@@ -114,9 +117,11 @@ async function getBaseSession(lang: "ja" | "en", signal?: AbortSignal): Promise<
   const lm = api()
   if (!lm) throw new Error("Prompt API is not available in this browser")
 
+  const generation = generations.get(lang) ?? 0
   const p = (async () => {
+    let session: LanguageModelSession
     try {
-      const session = await lm.create({
+      session = await lm.create({
         ...coreOptions(lang),
         // タイムアウト・呼び出し元のAbortをダウンロード待ちにも効かせる
         // （H-2: これが無いとtimeoutMsは「create完了後」からしか数えられず、
@@ -130,15 +135,41 @@ async function getBaseSession(lang: "ja" | "en", signal?: AbortSignal): Promise<
           })
         },
       })
-      baseSessions.set(lang, session)
-      setState({ availability: "available", downloadProgress: null, lastError: null })
-      return session
     } catch (e) {
-      setState({ lastError: e instanceof Error ? e.message : String(e) })
-      // 失敗理由を可否に反映し直す（容量不足などで unavailable に落ちていることがある）
-      void refreshLocalAiAvailability(lang)
+      if (isAbort(e)) {
+        // 呼び出し側のタイムアウト・中断。モデルの不具合ではないので失敗理由には載せない（進捗だけ消す）
+        setState({ downloadProgress: null })
+      } else {
+        // 進捗は消す（残すと「ダウンロード中 0%」が固まって見える）
+        setState({ lastError: e instanceof Error ? e.message : String(e), downloadProgress: null })
+        // 失敗理由を可否に反映し直す（容量不足などで unavailable に落ちていることがある）
+        void refreshLocalAiAvailability(lang)
+      }
       throw e
     }
+    if ((generations.get(lang) ?? 0) !== generation) {
+      // 作成中に disposeLocalAi された（言語の切り替えなど）。このセッションは使わない
+      try {
+        session.destroy()
+      } catch {
+        /* 既に破棄済み */
+      }
+      throw new DOMException("On-device AI session was disposed while being created", "AbortError")
+    }
+    const existing = baseSessions.get(lang)
+    if (existing && existing !== session) {
+      // 相乗りがタイムアウトで作成中の記録を捨てた後、別の作成が先に完了していた。
+      // 2 本持たず、後から出来た方を捨てる（捨てないとセッションが漏れる）
+      try {
+        session.destroy()
+      } catch {
+        /* 既に破棄済み */
+      }
+      return existing
+    }
+    baseSessions.set(lang, session)
+    setState({ availability: "available", downloadProgress: null, lastError: null })
+    return session
   })()
   creating.set(lang, p)
   // 後片付けは登録の後に付ける（async 関数内の finally だと、create が同期的に失敗したときに
@@ -208,14 +239,16 @@ const isAbort = (e: unknown) =>
 
 async function promptOnce(input: LocalPromptInput, useSchema: boolean, signal?: AbortSignal): Promise<string> {
   const base = await getBaseSession(input.lang, signal)
-  const session = await base.clone({ signal })
+  // clone / prompt にも signal を渡しているが、エンジン側が中断で決着しない場合に備えて自前でも打ち切る
+  // （決着しないとキューが詰まり、解析ループの再入ガードが外れず以後のキャプチャが全部捨てられる）
+  const session = await raceAbort(base.clone({ signal }), signal)
   try {
     const content: LanguageModelMessageContent[] = []
     if (input.image) content.push({ type: "image", value: input.image })
     content.push({ type: "text", value: input.text })
     const options: LanguageModelPromptOptions = { signal }
     if (useSchema && input.schema) options.responseConstraint = input.schema
-    return await session.prompt([{ role: "user", content }], options)
+    return await raceAbort(session.prompt([{ role: "user", content }], options), signal)
   } finally {
     session.destroy()
   }
@@ -299,12 +332,48 @@ export function repairTruncatedJson(text: string): any | null {
   return null
 }
 
-/** モデル出力から JSON オブジェクトを取り出す（コードフェンス・前置き文・末尾の途切れに耐える） */
+/** 文字列リテラルを考慮して、最初の { から対応する } までを切り出す（閉じていなければ null） */
+function firstBalancedObject(text: string): string | null {
+  const start = text.indexOf("{")
+  if (start < 0) return null
+  let depth = 0
+  let inString = false
+  let escaped = false
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i]
+    if (inString) {
+      if (escaped) escaped = false
+      else if (ch === "\\") escaped = true
+      else if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') inString = true
+    else if (ch === "{" || ch === "[") depth++
+    else if (ch === "}" || ch === "]") {
+      depth--
+      if (depth === 0) return text.slice(start, i + 1)
+    }
+  }
+  return null
+}
+
+/** モデル出力から JSON オブジェクトを取り出す（コードフェンス・前置き文・末尾の途切れ・余分な閉じ括弧に耐える） */
 export function extractJsonObject(text: string): any | null {
   if (!text) return null
   let s = text.trim()
   if (s.startsWith("```")) {
     s = s.replace(/```(?:json)?\n?/g, "").replace(/```\n?/g, "")
+  }
+  // まず最初の { から対応する } までを読む。後ろに余分な } や補足文が付いた回を、
+  // 末尾まで貪欲に取って失敗 → 途切れ扱いで最後の項目（details 等）を削る、としないため
+  const balanced = firstBalancedObject(s)
+  if (balanced) {
+    try {
+      const v = JSON.parse(balanced)
+      if (v && typeof v === "object" && !Array.isArray(v)) return v
+    } catch {
+      /* 途切れている等。以下で補って読む */
+    }
   }
   const match = s.match(/\{[\s\S]*\}/)
   if (match) {
@@ -317,15 +386,22 @@ export function extractJsonObject(text: string): any | null {
   return repairTruncatedJson(s)
 }
 
-/** 推論をやめてセッションを解放する（言語切替・ログアウト時） */
-export function disposeLocalAi() {
-  baseSessions.forEach((s) => {
+/**
+ * ベースセッションを解放する。keepLang を渡すとその言語だけ残す（言語切替で前の言語を解放するとき）。
+ * 作成中のものは世代を進めて、完了しても使われないようにする
+ */
+export function disposeLocalAi(options: { keepLang?: "ja" | "en" } = {}) {
+  const langs = new Set([...baseSessions.keys(), ...creating.keys()])
+  for (const lang of langs) {
+    if (lang === options.keepLang) continue
+    const session = baseSessions.get(lang)
     try {
-      s.destroy()
+      session?.destroy()
     } catch {
       /* 既に破棄済み */
     }
-  })
-  baseSessions.clear()
-  creating.clear()
+    baseSessions.delete(lang)
+    creating.delete(lang)
+    generations.set(lang, (generations.get(lang) ?? 0) + 1)
+  }
 }

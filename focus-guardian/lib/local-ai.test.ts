@@ -248,3 +248,85 @@ test("getBaseSession: create が同期的に例外を投げても、作成中の
   await assert.rejects(runLocalPrompt({ lang: "ja", text: "hi", timeoutMs: 1_000 }))
   assert.equal(await runLocalPrompt({ lang: "ja", text: "hi", timeoutMs: 1_000 }), "ok")
 })
+
+// ---- 2026-11-08 徹底レビューでの修正 ----
+
+test("extractJsonObject: 完全な JSON の後ろに余分な } や補足文が付いても、最後の項目（details・task_alignment）が落ちない", () => {
+  const full =
+    '{"activity":"SNS閲覧","apps":["X"],"distraction_check":{"is_distracted":true,"reason":"SNS","task_alignment":0.1},"details":"投稿を見ている"}'
+  for (const text of [full + "}", full + "\n```\n}", full + "\n以上です。}", "```json\n" + full + "\n```\n}", "判定です: " + full + " }"]) {
+    const v = extractJsonObject(text)
+    assert.equal(v?.details, "投稿を見ている", text)
+    assert.equal(v?.distraction_check?.task_alignment, 0.1, text)
+  }
+  // 文字列の中の括弧に惑わされない
+  const tricky = '{"activity":"a } b { c","details":"d"}'
+  assert.equal(extractJsonObject(tricky + "}")?.details, "d")
+})
+
+test("disposeLocalAi: 作成中に解放された言語のセッションは使われずに捨てられ、次の推論は作り直す", { timeout: 5_000 }, async () => {
+  const { runLocalPrompt, disposeLocalAi, prewarmLocalAi } = await import("./local-ai.ts")
+  disposeLocalAi()
+  let createCalls = 0
+  let destroyedFirst = 0
+  let resolveFirst: ((s: unknown) => void) | null = null
+  ;(globalThis as any).LanguageModel = {
+    async availability() {
+      return "available"
+    },
+    create() {
+      createCalls++
+      if (createCalls === 1) {
+        return new Promise((resolve) => {
+          resolveFirst = resolve
+        })
+      }
+      return Promise.resolve(makeFakeSession(async () => '{"ok":2}'))
+    },
+    async params() {
+      return null
+    },
+  }
+  const warm = prewarmLocalAi("ja") // 作成 1 回目（保留中）
+  await new Promise((r) => setTimeout(r, 10))
+  disposeLocalAi() // 作成中に解放
+  const firstSession = {
+    ...makeFakeSession(async () => '{"ok":1}'),
+    destroy() {
+      destroyedFirst++
+    },
+  }
+  resolveFirst!(firstSession)
+  assert.equal(await warm, false, "解放後に完了した作成は使わない")
+  assert.equal(destroyedFirst, 1, "使わないセッションは破棄する")
+  const text = await runLocalPrompt({ lang: "ja", text: "hi", timeoutMs: 2_000 })
+  assert.equal(text, '{"ok":2}')
+  assert.equal(createCalls, 2)
+})
+
+test("disposeLocalAi({ keepLang }): 指定した言語のセッションは残り、他の言語だけ解放される", { timeout: 5_000 }, async () => {
+  const { runLocalPrompt, disposeLocalAi } = await import("./local-ai.ts")
+  disposeLocalAi()
+  const created: string[] = []
+  ;(globalThis as any).LanguageModel = {
+    async availability() {
+      return "available"
+    },
+    create(opts: any) {
+      const lang = opts?.expectedOutputs?.[0]?.languages?.[0] ?? "?"
+      created.push(lang)
+      return Promise.resolve(makeFakeSession(async () => `"${lang}"`))
+    },
+    async params() {
+      return null
+    },
+  }
+  await runLocalPrompt({ lang: "ja", text: "a", timeoutMs: 1_000 })
+  await runLocalPrompt({ lang: "en", text: "b", timeoutMs: 1_000 })
+  assert.deepEqual(created, ["ja", "en"])
+  disposeLocalAi({ keepLang: "en" })
+  await runLocalPrompt({ lang: "en", text: "c", timeoutMs: 1_000 })
+  assert.deepEqual(created, ["ja", "en"], "en のセッションは残っているので作り直さない")
+  await runLocalPrompt({ lang: "ja", text: "d", timeoutMs: 1_000 })
+  assert.deepEqual(created, ["ja", "en", "ja"], "ja は解放されたので作り直す")
+})
