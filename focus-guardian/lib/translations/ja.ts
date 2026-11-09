@@ -25,6 +25,8 @@ export const ja = {
   page_tabBreakdown: '作業内訳',
   page_trackingBadge: '解析中',
   page_trackingBadgeHint: '画面解析を継続中です。クリックすると作業ログタブに戻ります',
+  page_trackingBadgeDesktop: 'デスクトップ版で解析中',
+  page_trackingBadgeDesktopHint: 'デスクトップ版の作業ログが直近に届いています（ログの時刻から推定）。クリックすると作業ログタブに移ります',
 
   // TimeTracker
   tt_title: 'タイムトラッカー',
@@ -249,6 +251,15 @@ export const ja = {
   ar_toggleAria: 'ルールの有効/無効',
   ar_editAria: 'ルールを編集',
   ar_deleteAria: 'ルールを削除',
+  ar_structuredBadge: '構造化',
+  ar_structuredHint: 'デスクトップ版で作られたルールです。本文は条件から自動で作られるため編集できません（有効／無効の切替と削除はできます）',
+  ar_matchDomain: 'サイト {pattern}',
+  ar_matchApp: 'アプリ {pattern}',
+  ar_matchTitle: 'ウィンドウタイトルに「{pattern}」',
+  ar_verdictWork: '仕事',
+  ar_verdictDistracted: '脱線',
+  ar_matchSummary: '{target} → {verdict}',
+  ar_matchSummaryWithTask: '{target} → {verdict}（予定作業「{task}」のとき）',
 
   // 週次レポート配信
   wr_section: '週次レポート配信',

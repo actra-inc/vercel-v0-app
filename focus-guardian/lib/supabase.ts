@@ -81,11 +81,26 @@ export interface WorkLog {
 }
 
 /** 誤判定フィードバックから育てる、ユーザー編集可能な判定ルール */
+/**
+ * 構造化ルールの照合条件。デスクトップ版（flownudge-desktop の lib/metadata-judge.ts）が、
+ * アプリ名・サイトのホスト名・ウィンドウタイトルでモデルを呼ばずに判定するために付ける。
+ * Web 版は照合に使わず、text だけをプロンプトに渡す（text は match から作った文面）
+ */
+export interface AnalysisRuleMatch {
+  kind: "domain" | "app" | "title"
+  pattern: string
+  verdict: "work" | "distracted"
+  /** この予定作業のときだけ当てはめる（無ければ常に） */
+  task?: string
+}
+
 export interface AnalysisRule {
   id: string
   text: string
   enabled: boolean
   created_at: string
+  /** デスクトップ版が作る構造化ルールにだけ付く。付いているルールは本文を編集させない（text と match がずれるため） */
+  match?: AnalysisRuleMatch
 }
 
 export interface WeeklyReportSettings {

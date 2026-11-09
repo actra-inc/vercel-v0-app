@@ -27,6 +27,8 @@ export const en: Record<TranslationKey, string> = {
   page_tabBreakdown: 'Breakdown',
   page_trackingBadge: 'Analyzing',
   page_trackingBadgeHint: 'Screen analysis is still running. Click to go back to the Work Logs tab',
+  page_trackingBadgeDesktop: 'Analyzing on desktop',
+  page_trackingBadgeDesktopHint: 'Work logs from the desktop app arrived recently (estimated from log times). Click to go to the Work Logs tab',
 
   // TimeTracker
   tt_title: 'Time Tracker',
@@ -251,6 +253,15 @@ export const en: Record<TranslationKey, string> = {
   ar_toggleAria: 'Enable/disable rule',
   ar_editAria: 'Edit rule',
   ar_deleteAria: 'Delete rule',
+  ar_structuredBadge: 'Structured',
+  ar_structuredHint: 'Created by the desktop app. The text is generated from the condition, so it cannot be edited (you can still enable/disable or delete it)',
+  ar_matchDomain: 'Site {pattern}',
+  ar_matchApp: 'App {pattern}',
+  ar_matchTitle: 'Window title contains "{pattern}"',
+  ar_verdictWork: 'Work',
+  ar_verdictDistracted: 'Distraction',
+  ar_matchSummary: '{target} → {verdict}',
+  ar_matchSummaryWithTask: '{target} → {verdict} (while working on "{task}")',
 
   // Weekly report delivery
   wr_section: 'Weekly report delivery',

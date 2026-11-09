@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch"
 import { ListChecks, Pencil, Trash2, Check, X } from "lucide-react"
 import { useTranslation } from "@/lib/i18n"
 import { MAX_ANALYSIS_RULES, MAX_ANALYSIS_RULE_LENGTH } from "@/lib/config"
-import type { AnalysisRule } from "@/lib/supabase"
+import type { AnalysisRule, AnalysisRuleMatch } from "@/lib/supabase"
 
 interface AnalysisRulesSettingsProps {
   rules: AnalysisRule[]
@@ -16,7 +16,8 @@ interface AnalysisRulesSettingsProps {
 }
 
 // 「これは仕事です」フィードバックから作られた判定ルールの管理画面。
-// 一覧・インライン編集・削除・有効/無効の切替ができる
+// 一覧・インライン編集・削除・有効/無効の切替ができる。
+// match 付き（デスクトップ版が作る構造化ルール）は本文を編集させない（text は match から作った文面で、編集すると条件とずれる）
 export function AnalysisRulesSettings({ rules, onChange }: AnalysisRulesSettingsProps) {
   const { t } = useTranslation()
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -31,6 +32,22 @@ export function AnalysisRulesSettings({ rules, onChange }: AnalysisRulesSettings
       console.warn("Failed to save analysis rules:", e)
       setError(t('fb_saveFailed'))
     }
+  }
+
+  // 構造化ルールの条件を「サイト youtube.com → 仕事（予定作業「資料作成」のとき）」の形で示す
+  const describeMatch = (match: AnalysisRuleMatch) => {
+    const pattern = String(match.pattern ?? "").trim()
+    const target =
+      match.kind === "domain"
+        ? t('ar_matchDomain', { pattern })
+        : match.kind === "app"
+          ? t('ar_matchApp', { pattern })
+          : t('ar_matchTitle', { pattern })
+    const verdict = match.verdict === "distracted" ? t('ar_verdictDistracted') : t('ar_verdictWork')
+    const task = typeof match.task === "string" ? match.task.trim() : ""
+    return task
+      ? t('ar_matchSummaryWithTask', { target, verdict, task })
+      : t('ar_matchSummary', { target, verdict })
   }
 
   const startEdit = (rule: AnalysisRule) => {
@@ -112,21 +129,44 @@ export function AnalysisRulesSettings({ rules, onChange }: AnalysisRulesSettings
               </div>
             ) : (
               <>
-                <p
-                  className={`flex-1 text-sm leading-snug ${rule.enabled ? "text-gray-700" : "text-gray-400 line-through"}`}
-                >
-                  {rule.text}
-                </p>
-                <div className="flex shrink-0 gap-0.5">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 w-7 p-0"
-                    onClick={() => startEdit(rule)}
-                    aria-label={t('ar_editAria')}
+                {rule.match ? (
+                  <div className="flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-medium text-orange-700"
+                        title={t('ar_structuredHint')}
+                      >
+                        {t('ar_structuredBadge')}
+                      </span>
+                      <span
+                        className={`text-sm leading-snug ${rule.enabled ? "text-gray-700" : "text-gray-400 line-through"}`}
+                      >
+                        {describeMatch(rule.match)}
+                      </span>
+                    </div>
+                    <p className={`text-xs leading-snug ${rule.enabled ? "text-gray-500" : "text-gray-400 line-through"}`}>
+                      {rule.text}
+                    </p>
+                  </div>
+                ) : (
+                  <p
+                    className={`flex-1 text-sm leading-snug ${rule.enabled ? "text-gray-700" : "text-gray-400 line-through"}`}
                   >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
+                    {rule.text}
+                  </p>
+                )}
+                <div className="flex shrink-0 gap-0.5">
+                  {!rule.match && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 w-7 p-0"
+                      onClick={() => startEdit(rule)}
+                      aria-label={t('ar_editAria')}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"

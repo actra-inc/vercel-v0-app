@@ -511,6 +511,26 @@ const Page = () => {
     )
   }, [workLogs])
 
+  // デスクトップ版で解析中かの推定（D-2）。デスクトップ版は Web の状態を持たないので、
+  // 直近の通常ログの時刻が「間隔 × 2 + 60 秒」以内なら解析中とみなす。時刻の経過で消えるよう 30 秒ごとに再評価する
+  const [badgeNow, setBadgeNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setBadgeNow(Date.now()), 30_000)
+    return () => clearInterval(id)
+  }, [])
+  const isDesktopTracking = useMemo(() => {
+    if (isScreenTracking) return false
+    let latest = 0
+    for (const log of workLogs as any[]) {
+      if (log.report_type) continue
+      const ts = new Date(log.timestamp).getTime()
+      if (Number.isFinite(ts) && ts > latest) latest = ts
+    }
+    if (!latest) return false
+    const intervalSec = userSettings?.capture_interval || DEFAULT_CAPTURE_INTERVAL_SECONDS
+    return badgeNow - latest <= (intervalSec * 2 + 60) * 1000
+  }, [isScreenTracking, workLogs, userSettings?.capture_interval, badgeNow])
+
   const handleGenerateDailyReport = useCallback(async () => {
     // 「今日」はクリック時点で判定し直す（useMemo版は日付をまたぐと
     // 前日のまま固定され、昨日のログが今日の日報になっていた）。
@@ -785,6 +805,18 @@ const Page = () => {
               >
                 <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
                 {t('page_trackingBadge')}
+              </button>
+            )}
+            {/* デスクトップ版で解析中（直近の作業ログの時刻から推定） */}
+            {isDesktopTracking && (
+              <button
+                type="button"
+                onClick={() => setCurrentTab("logs")}
+                className="flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-100"
+                title={t('page_trackingBadgeDesktopHint')}
+              >
+                <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+                {t('page_trackingBadgeDesktop')}
               </button>
             )}
 
