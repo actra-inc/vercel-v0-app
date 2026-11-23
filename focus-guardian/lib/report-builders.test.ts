@@ -2,6 +2,8 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import {
+  buildDailyMarkdown,
+  buildDailyReportPrompt,
   buildSummaryReportPrompt,
   formatLogTime,
   generateFallbackDailyReport,
@@ -53,4 +55,17 @@ test("sampleDailyLogs / generateFallbackDailyReport: 60 件に間引いても最
   const en = generateFallbackDailyReport(sampled, "2026-11-08", totalCount, "Asia/Tokyo", "en")
   assert.equal(en.timeline[0].time, "09:00")
   assert.match(en.markdown, /^# Daily report 2026-11-08/)
+})
+
+test("中国語: AI を使わないレポート・日報の見出しと文、プロンプトの出力言語、時刻の表記が中国語（簡体字）になる", () => {
+  const logs = [log("2026-11-23T01:00:00Z", "productive", 80), log("2026-11-23T01:30:00Z", "distracted", 20), log("2026-11-23T02:00:00Z", "productive", 70)]
+  const summary = generateFallbackSummaryReport(logs, "zh")
+  assert.match(summary.summary, /分析了最近 3 条工作记录/)
+  const daily = generateFallbackDailyReport(logs, "2026-11-23", logs.length, "Asia/Shanghai", "zh")
+  assert.match(daily.markdown, /日报/)
+  assert.match(daily.summary, /今天共有 3 条工作记录/)
+  assert.ok(buildDailyMarkdown(daily, "zh").includes("今天的成果"))
+  assert.ok(buildSummaryReportPrompt(logs, "Asia/Shanghai", "zh").includes("簡体字の中国語"))
+  assert.ok(buildDailyReportPrompt(logs, "2026-11-23", "Asia/Shanghai", "zh").includes("簡体字の中国語"))
+  assert.equal(formatLogTime("2026-11-23T01:05:00Z", "Asia/Shanghai", "zh"), "09:05")
 })

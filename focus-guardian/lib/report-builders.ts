@@ -56,7 +56,8 @@ export const SUMMARY_REPORT_SCHEMA: Record<string, unknown> = {
   ],
 }
 
-export type ReportLang = "ja" | "en"
+/** zh は簡体字の中国語（デスクトップ版の中国語の画面。2026-11-23） */
+export type ReportLang = "ja" | "en" | "zh"
 
 // AI を使わずに作るレポートの文言。UI 言語に合わせて出し分ける
 // （lib/weekly-report.ts と同じく、表示文言をこのファイル内に日英で持つ）
@@ -104,6 +105,27 @@ const SUMMARY_TEXT = {
     recFocus: "To improve focus, turn off notifications and set up a dedicated work environment.",
     recKeep: "Keep up your current pace, and remember to take regular breaks.",
     listSep: ", ",
+  },
+  zh: {
+    summary: (total: number, p: number, d: number, n: number, acts: string, focus: number) =>
+      `分析了最近 ${total} 条工作记录：高效 ${p}%，分心 ${d}%，中性 ${n}%。` + `主要活动：${acts}。平均专注度为 ${focus}/100。`,
+    productivityHigh: (p: number) => `${p}% 的工作被判定为高效。专注度保持得很好。`,
+    productivityMid: (p: number) => `${p}% 的工作是高效的。专注度还有提升的空间。`,
+    productivityLow: (p: number) => `高效时间只有 ${p}%。可以考虑调整一下工作环境。`,
+    focusHigh: "专注度一直保持在较高水平。请继续保持。",
+    focusMid: "专注度有些起伏。定时休息有助于改善。",
+    focusLow: "专注度偏低。可以试着整理工作区或减少噪音。",
+    noDistraction: "记录期间没有检测到分心。",
+    distractions: (n: number, reasons: string) => `检测到 ${n} 次分心。主要原因：${reasons}`,
+    findingCounts: (total: number, p: number, d: number, n: number) =>
+      `分析了 ${total} 条工作记录（高效：${p} 条，分心：${d} 条，中性：${n} 条）`,
+    findingFocus: (focus: number) => `平均专注度：${focus}/100`,
+    findingActivities: (acts: string) => `主要活动：${acts}`,
+    findingFallback: "有活动记录",
+    recDistracted: "分心次数偏多。可以试试番茄工作法：把任务拆小，短时间集中完成。",
+    recFocus: "为了提高专注度，建议关闭通知，营造专门的工作环境。",
+    recKeep: "保持现在的节奏继续工作吧。也别忘了定时休息。",
+    listSep: "、",
   },
 } as const
 
@@ -220,7 +242,7 @@ export function buildSummaryReportPrompt(logs: SummarySourceLog[], timeZone: str
 - 詳細: ${log.details}
 - 集中度スコア: ${log.focus_score || 0}/100
 ${log.distraction_check ? `- 脱線検知: ${log.distraction_check.is_distracted ? "あり" : "なし"}` : ""}`
-  const outputLang = lang === "en" ? "英語" : "日本語"
+  const outputLang = lang === "en" ? "英語" : lang === "zh" ? "簡体字の中国語" : "日本語"
 
   return `
 以下は直近${logs.length}件の作業ログです。これらを統合分析して、包括的なレポートを生成してください。文章は${outputLang}で書いてください。
@@ -313,7 +335,7 @@ export function sampleDailyLogs<T extends { timestamp: string }>(logs: T[]): { l
 
 // 時刻の表記は出力言語に合わせる（英語のレポートに「2026/10/4 9:00:00」のような和式表記を混ぜない）。
 // 時刻は日英とも 24 時間表記（タイムラインの「09:00〜10:30」と揃える）
-const localeOf = (lang: ReportLang) => (lang === "en" ? "en-US" : "ja-JP")
+const localeOf = (lang: ReportLang) => (lang === "en" ? "en-US" : lang === "zh" ? "zh-CN" : "ja-JP")
 
 export const formatLogTime = (iso: string, timeZone: string, lang: ReportLang = "ja") =>
   new Date(iso).toLocaleTimeString(localeOf(lang), { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone })
@@ -346,6 +368,19 @@ const DAILY_TEXT = {
       `You recorded ${count} work logs today. Main work: ${acts}. ` +
       (distracted > 0 ? `${distracted} distraction(s) were recorded.` : "You stayed focused."),
     listSep: ", ",
+  },
+  zh: {
+    title: "日报",
+    summary: "概要",
+    timeline: "时间线",
+    achievements: "今天的成果",
+    tools: "使用的工具",
+    blockers: "遇到的问题",
+    tomorrow: "明天的计划",
+    defaultActivity: "工作",
+    fallbackSummary: (count: number, acts: string, distracted: number) =>
+      `今天共有 ${count} 条工作记录。主要工作：${acts}。` + (distracted > 0 ? `有 ${distracted} 条分心记录。` : "今天很专注。"),
+    listSep: "、",
   },
 } as const
 
@@ -452,7 +487,7 @@ export function buildDailyReportPrompt(logs: DailySourceLog[], reportDate: strin
       return `- ${time} 【${log.activity}】(${log.category}${log.work_category ? `/${log.work_category}` : ""}) ${(log.details || "").slice(0, 120)}${apps}`
     })
     .join("\n")
-  const outputLang = lang === "en" ? "英語" : "日本語"
+  const outputLang = lang === "en" ? "英語" : lang === "zh" ? "簡体字の中国語" : "日本語"
 
   return `
 あなたは業務日報の作成アシスタントです。以下は${reportDate}の作業記録（画面解析による自動ログ）です。

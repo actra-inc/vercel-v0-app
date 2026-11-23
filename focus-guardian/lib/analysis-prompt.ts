@@ -21,7 +21,8 @@ export interface AnalysisPromptOptions {
   categories: string[]
   userRules: string[]
   multiScreen: boolean
-  lang: "ja" | "en"
+  /** 文章（activity・details・reason）の言語。zh は簡体字の中国語（デスクトップ版の中国語の画面。2026-11-23） */
+  lang: "ja" | "en" | "zh"
 }
 
 // 出力の JSON Schema。Prompt API の responseConstraint に渡す
@@ -55,13 +56,15 @@ export function buildAnalysisPrompt(opts: AnalysisPromptOptions): string {
     : ""
   const userRulesNote =
     opts.userRules.length > 0 ? `\n${opts.userRules.map((r) => `- ${r}`).join("\n")}` : ""
-  const outputLang = opts.lang === "en" ? "英語" : "日本語"
+  const outputLang = opts.lang === "en" ? "英語" : opts.lang === "zh" ? "簡体字の中国語" : "日本語"
   // 指示文が日本語のため、途中の「英語で書く」だけでは Nano が日本語で答えた（2026-10-06 実モデル確認）。
-  // 英語のときは末尾に英語で念押しする。work_category は一覧の表記のまま（翻訳しない）
+  // 英語・中国語のときは末尾にその言語で念押しする。work_category は一覧の表記のまま（翻訳しない）
   const englishNote =
     opts.lang === "en"
       ? `\n\nIMPORTANT: Write "activity", "details" and "reason" in English, not Japanese. Keep "work_category" exactly as written in the list.`
-      : ""
+      : opts.lang === "zh"
+        ? `\n\n重要：请用简体中文填写 "activity"、"details" 和 "reason"，不要用日语。"work_category" 必须与列表中的写法完全一致（不要翻译）。`
+        : ""
 
   // 冒頭でシステム自身を名乗らせない（「作業効率モニタリングシステム」と名乗ると、FlowNudge 自身の画面を
   // モデルがその名で言い換え、2 段目で予定作業「flownudge」と結び付かなくなった。2026-10-05 実画面テスト）
@@ -76,7 +79,7 @@ export function buildAnalysisPrompt(opts: AnalysisPromptOptions): string {
    動画サービス(YouTube/Netflix/Hulu等)、ゲーム、まとめサイト、掲示板(5ch等)
    ただし、予定作業そのものがその種類の活動（例：予定作業が「買い物」で画面がショッピングサイト）なら2は適用せず、4で判定する。
 3. 画面に FlowNudge（この集中支援アプリ。作業ログ・画面解析の状況・レポート・設定画面など）が表示されているときは、
-   activity と details に「${opts.lang === "en" ? "FlowNudge screen" : "FlowNudge の画面"}」と書き、それ自体は脱線扱いにしない（is_distracted: false）。
+   activity と details に「${opts.lang === "en" ? "FlowNudge screen" : opts.lang === "zh" ? "FlowNudge 界面" : "FlowNudge の画面"}」と書き、それ自体は脱線扱いにしない（is_distracted: false）。
 4. 1〜3のいずれにも当てはまらない場合は、画面の作業が予定作業そのもの（または予定作業に直接必要な作業）かを確かめる。
    仕事であっても、予定作業とは明らかに別の業務・別のテーマなら is_distracted は true、task_alignment は 0.3 以下にする。
    （例：予定作業が「経理の請求書処理」で、画面がプログラミングなら、別の業務なので is_distracted: true）
@@ -213,14 +216,22 @@ const LEISURE_SITE_PATTERNS: Array<[string, LeisureKind, RegExp, RegExp?]> = [
   ["ABEMA", "video", /abema/i],
   ["TikTok", "sns", /tiktok/i],
   ["Instagram", "sns", /instagram|インスタグラム/i, /ads?\s*manager|business\s*suite|meta\s*business|creator\s*studio|広告マネージャ/i],
-  ["Facebook", "sns", /facebook|フェイスブック/i, /ads?\s*manager|business\s*suite|meta\s*business|creator\s*studio|広告マネージャ/i],
+  ["Facebook", "sns", /facebook|フェイスブック|脸书/i, /ads?\s*manager|business\s*suite|meta\s*business|creator\s*studio|広告マネージャ/i],
+  // 中国のサイト（デスクトップ版の中国語の画面の利用者向け。2026-11-23）。投稿の管理画面は業務とみなす
+  ["bilibili", "video", /bilibili|哔哩哔哩|(?<![a-z])b站/i, /创作中心|创作者|后台|studio|creator/i],
+  ["抖音", "sns", /抖音|douyin/i, /创作者|后台|巨量|creator/i],
+  ["爱奇艺", "video", /爱奇艺|iqiyi/i],
+  ["优酷", "video", /优酷|youku/i],
+  ["腾讯视频", "video", /腾讯视频/],
+  ["微博", "sns", /微博|weibo/i],
+  ["小红书", "sns", /小红书|xiaohongshu|rednote/i, /专业号|商家|后台|蒲公英|creator/i],
   // apps に「X」だけ、activity が「Xのタイムライン閲覧」「Browsing X」のように出る（2026-10-22 実モデル確認）。
   // 単独の語としての X だけを見る（Xcode・XD・dropbox.com 等は語の途中なので当たらない）。
   // 「Mac OS X」「X Window」のような製品名と、「X線」「X軸」のような医療・グラフの文脈は除外する
   [
     "X (Twitter)",
     "sns",
-    /twitter|ツイッター|(?<![\w.-])x\.com\b|(?<![\w.-])x(?![\w.-])/i,
+    /twitter|ツイッター|推特|(?<![\w.-])x\.com\b|(?<![\w.-])x(?![\w.-])/i,
     /os\s*x\b|final\s*cut|pro\s*x\b|iphone\s*x|model\s*x|x\s*window|x\s*server|x11|x\s*線|x-?ray|レントゲン|x\s*軸|x\s*axis/i,
   ],
   ["ニコニコ", "video", /niconico|ニコニコ/i],
@@ -228,20 +239,25 @@ const LEISURE_SITE_PATTERNS: Array<[string, LeisureKind, RegExp, RegExp?]> = [
   ["5ch", "forum", /(?<![\w.])5ch\b|５ちゃんねる|2ちゃんねる|2ch\.net/i],
   ["まとめサイト", "forum", /まとめサイト/],
   // サイト名を挙げず「SNS閲覧」「SNSアカウントの投稿を見ている」とだけ書く回がある（2026-11-04 実モデル確認、X の画面）
-  ["SNS", "sns", /(?<![a-z])sns(?![a-z])|ソーシャルメディア|social\s*media/i],
-  ["Amazon", "shopping", /amazon|アマゾン/i, /\baws\b|web\s*services|seller\s*central|セラーセントラル|amazon\s*business|amazon\s*ビジネス|請求書|invoice|\bapi\b/i],
+  ["SNS", "sns", /(?<![a-z])sns(?![a-z])|ソーシャルメディア|social\s*media|社交媒体/i],
+  ["Amazon", "shopping", /amazon|アマゾン|亚马逊/i, /\baws\b|web\s*services|seller\s*central|セラーセントラル|amazon\s*business|amazon\s*ビジネス|請求書|invoice|\bapi\b/i],
   ["楽天", "shopping", /楽天|rakuten/i, /銀行|証券|カード|bank|rms|api/i],
   ["Yahoo!ショッピング", "shopping", /yahoo!?\s*ショッピング|ヤフーショッピング|yahoo\s*shopping/i],
   ["メルカリ", "shopping", /メルカリ|mercari/i],
   ["ZOZOTOWN", "shopping", /zozotown/i],
+  ["淘宝", "shopping", /淘宝|taobao|天猫|tmall/i, /千牛|卖家|商家|后台|seller/i],
+  ["京东", "shopping", /京东|jd\.com/i, /商家|后台|seller/i],
+  ["拼多多", "shopping", /拼多多|pinduoduo|temu/i, /商家|后台|seller/i],
 ]
 
 // activity にサイト名が出ても、閲覧・視聴・買い物を表す語と一緒のときだけ判定に使う
 // （「YouTube Data API の実装」「Amazon の請求書ダウンロード」のような業務の文脈を脱線にしないため）
-const LEISURE_ACTIVITY_VERB = /視聴|閲覧|見て|検索|購入|買い物|ショッピング|商品|動画|タイムライン|投稿|watch|brows|\bview|\bshop|scroll|\bfeed\b/i
+// 中国語の書き方（观看・浏览・刷 など）も同じに扱う（2026-11-23。デスクトップ版の中国語の画面）
+const LEISURE_ACTIVITY_VERB =
+  /視聴|閲覧|見て|検索|購入|買い物|ショッピング|商品|動画|タイムライン|投稿|watch|brows|\bview|\bshop|scroll|\bfeed\b|观看|浏览|看视频|刷(?!新)|搜索|购买|购物|视频|时间线|帖子|动态|直播/i
 
 const DETAILS_WORK_CONTEXT =
-  /api|開発|実装|コード|プログラム|設定|管理画面|studio|広告|キャンペーン|マーケティング|分析|運用|請求|invoice|develop|code|admin|analytics|\bads?\b|campaign|marketing/i
+  /api|開発|実装|コード|プログラム|設定|管理画面|studio|広告|キャンペーン|マーケティング|分析|運用|請求|invoice|develop|code|admin|analytics|\bads?\b|campaign|marketing|开发|实现|代码|程序|设置|后台|广告|营销|分析|运营|发票|账单|剪辑/i
 
 // 「X」が X (Twitter) ではなく X 線・X 軸を指している文脈（活動名と要約の全体で見る。apps に「X」だけが挙がる回に備える）
 const X_NOT_SNS_CONTEXT = /x\s*線|x-?ray|レントゲン|x\s*軸|x\s*axis/i
@@ -251,11 +267,11 @@ const X_NOT_SNS_CONTEXT = /x\s*線|x-?ray|レントゲン|x\s*軸|x\s*axis/i
 // 語は、その種類の活動を指すと言い切れるものだけにする。「まとめ」（資料まとめ）「投稿」（ブログ投稿）「映像」（映像検査）
 // 「buy」（buyer）のような広い語を入れると、5ch・X・YouTube の脱線が「予定どおり」として productive になってしまう（2026-11-08 レビュー）
 const TASK_KIND_PATTERNS: Record<LeisureKind, RegExp> = {
-  shopping: /買い物|買物|ショッピング|購入|通販|shopping|\bshop\b|\bbuy(?:ing)?\b|purchase/i,
+  shopping: /買い物|買物|ショッピング|購入|通販|shopping|\bshop\b|\bbuy(?:ing)?\b|purchase|购物|网购|买东西/i,
   // 「video call」「video meeting」は動画視聴の予定ではないので除く（YouTube を見逃さないため）
-  video: /動画|映像(?!検査|診断)|映画|視聴|video(?!\s*(?:call|meeting|conference|chat))|movie/i,
-  sns: /\bsns\b|ソーシャルメディア|social\s*media|ツイート|tweet/i,
-  forum: /掲示板|まとめサイト|forum/i,
+  video: /動画|映像(?!検査|診断)|映画|視聴|video(?!\s*(?:call|meeting|conference|chat))|movie|看视频|看电影|电影|追剧/i,
+  sns: /\bsns\b|ソーシャルメディア|social\s*media|ツイート|tweet|社交媒体/i,
+  forum: /掲示板|まとめサイト|forum|论坛|贴吧/i,
 }
 
 function taskCoversLeisure(currentTask: string, name: string, kind: LeisureKind): boolean {
@@ -302,8 +318,10 @@ export function isPlannedLeisure(analysis: any, currentTask: string): boolean {
  */
 // プロンプトが指示する書き方「FlowNudge の画面」「FlowNudge screen」に近い活動名だけを FlowNudge 自身の画面とみなす。
 // 「FlowNudge のコード編集」は FlowNudge を作っている作業で、画面ではない（予定が別業務なら脱線にできなければならない）
-const FLOWNUDGE_SCREEN_PHRASE = /flownudge\s*(?:の|'s)?\s*(?:画面|screen|タブ|tab|アプリ|app|ダッシュボード|dashboard|作業ログ|設定画面|レポート画面)/i
-const DEV_CONTEXT = /コード|code|開発|develop|実装|デバッグ|debug|編集|edit|ソース|source|リポジトリ|repo|プルリク|pull\s*request|コミット|commit/i
+// 中国語（簡体字）の書き方「FlowNudge 界面」「FlowNudge 的页面」なども同じに扱う（2026-11-23）
+const FLOWNUDGE_SCREEN_PHRASE =
+  /flownudge\s*(?:の|'s|的)?\s*(?:画面|screen|タブ|tab|アプリ|app|ダッシュボード|dashboard|作業ログ|設定画面|レポート画面|界面|页面|屏幕|应用|仪表盘|工作记录|设置页面|报告页面)/i
+const DEV_CONTEXT = /コード|code|開発|develop|実装|デバッグ|debug|編集|edit|ソース|source|リポジトリ|repo|プルリク|pull\s*request|コミット|commit|代码|开发|实现|调试|编辑|源码|仓库|提交/i
 
 export function isFlowNudgeScreen(analysis: any): boolean {
   const apps = toAppList(analysis?.apps)
@@ -502,8 +520,8 @@ export interface TaskMatchInput {
   applications: string[]
   /** 有効なユーザー定義ルール（0 件なら省略可）。ルールに当てはまる作業は一致扱いにする */
   userRules?: string[]
-  /** 指示文の言語（省略時は日本語）。英語 UI では予定作業・要約が英語なので指示も英語にする */
-  lang?: "ja" | "en"
+  /** 指示文の言語（省略時は日本語）。英語 UI では予定作業・要約が英語なので指示も英語にする。zh は日本語の指示を使う */
+  lang?: "ja" | "en" | "zh"
 }
 
 /**

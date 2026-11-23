@@ -862,3 +862,30 @@ test("parseTaskMatchAnswer: 語の境界で読み（Yesterday は不明）、前
   assert.equal(parseTaskMatchAnswer("判定: いいえ"), false)
   assert.equal(parseTaskMatchAnswer("The planned task and the screen do not match, so the answer here is no, I think they differ."), null)
 })
+
+// ---- 中国語（簡体字。デスクトップ版の中国語の画面。2026-11-23） ----
+
+test("中国語: プロンプトは簡体字の中国語で書かせ、作業種類は一覧のまま。FlowNudge の画面の書き方も中国語", () => {
+  const prompt = buildAnalysisPrompt({ currentTask: "资料制作", categories: DEFAULT_CATEGORY_NAMES, userRules: [], multiScreen: false, lang: "zh" })
+  assert.ok(prompt.includes("簡体字の中国語"))
+  assert.ok(prompt.includes("请用简体中文"))
+  assert.ok(prompt.includes("FlowNudge 界面"))
+  // 日本語・英語は今まで通り
+  assert.ok(!buildAnalysisPrompt({ currentTask: "資料作成", categories: DEFAULT_CATEGORY_NAMES, userRules: [], multiScreen: false, lang: "ja" }).includes("简体中文"))
+})
+
+test("中国語: 中国語で書かれた閲覧・視聴も娯楽サイトとして拾う。仕事の文脈・管理画面は拾わない", () => {
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "浏览 YouTube 视频" }), "YouTube")
+  assert.equal(detectLeisureSite({ apps: ["Safari"], activity: "观看哔哩哔哩" }), "bilibili")
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "浏览小红书" }), "小红书")
+  assert.equal(detectLeisureSite({ apps: ["淘宝"] }), "淘宝")
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "资料制作", details: "在淘宝卖家后台查看订单" }), null)
+  assert.equal(detectLeisureSite({ apps: ["bilibili 创作中心"] }), null)
+  assert.equal(detectLeisureSite({ apps: ["Chrome"], activity: "刷新页面", details: "调试 YouTube API 的代码" }), null)
+})
+
+test("中国語: FlowNudge 自身の画面の中国語の書き方を認める（開発の文脈は除く）", () => {
+  assert.equal(isFlowNudgeScreen({ apps: ["Chrome"], activity: "查看 FlowNudge 界面" }), true)
+  assert.equal(isFlowNudgeScreen({ apps: ["Chrome"], activity: "FlowNudge 的工作记录" }), true)
+  assert.equal(isFlowNudgeScreen({ apps: ["VS Code"], activity: "编辑 FlowNudge 界面的代码" }), false)
+})
