@@ -273,7 +273,7 @@ export function AppSettings({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {![45, 60, 90, 120].includes(nudgePreferences.breakMinutes) && (
+                  {![45, 60, 90, 120, 150, 180].includes(nudgePreferences.breakMinutes) && (
                     <SelectItem value={String(nudgePreferences.breakMinutes)}>
                       {t('as_minutes', { n: nudgePreferences.breakMinutes })}
                     </SelectItem>
@@ -282,6 +282,9 @@ export function AppSettings({
                   <SelectItem value="60">{t('as_minutes', { n: 60 })}</SelectItem>
                   <SelectItem value="90">{t('as_minutes', { n: 90 })}</SelectItem>
                   <SelectItem value="120">{t('as_minutes', { n: 120 })}</SelectItem>
+                  {/* 長く続けて作業する人向け（2026-11-22 竹内さんの決定。デスクトップ版の選択肢とそろえる） */}
+                  <SelectItem value="150">{t('as_minutes', { n: 150 })}</SelectItem>
+                  <SelectItem value="180">{t('as_minutes', { n: 180 })}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
