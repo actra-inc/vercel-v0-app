@@ -6,6 +6,8 @@ import {
   isValidApiToken,
   isValidWorkspaceId,
 } from "@/lib/toggl-server"
+import { keyFromEnv } from "@/lib/secret-box"
+import { migrateEnabled, readTogglCredentials } from "@/lib/toggl-credentials-store"
 
 // 認証チェックに @supabase/ssr + cookies() を使うため Node.js ランタイムで実行する
 // （以前は edge だったが、無認証で誰でも叩けるうえ環境変数のTogglトークンに
@@ -72,18 +74,19 @@ async function resolveCredentials(
   supabase: ReturnType<typeof createServerClient>,
   user: { id: string; email?: string | null },
 ): Promise<{ apiToken?: string; workspaceId?: string; queryFailed?: boolean }> {
-  const { data, error } = await supabase
-    .from("user_settings")
-    .select("toggl_api_token, toggl_workspace_id")
-    .eq("user_id", user.id)
-    .maybeSingle()
+  // 暗号文（toggl_api_token_enc）があれば復号し、無ければ前の平文を使う（lib/toggl-credentials-store.ts。2026-11-30）
+  let key: Buffer | null = null
+  try {
+    key = keyFromEnv()
+  } catch {
+    console.error("[toggl] CREDENTIALS_ENC_KEY has an unexpected format")
+  }
+  const saved = await readTogglCredentials(supabase, user.id, key, { migrate: migrateEnabled() })
   // SELECT失敗（列欠落・一時障害）を「未設定」と混同しない。
   // ここでenvへフォールバックすると、本人の保存値があるのに
-  // オーナーのトークンで取得する誤動作や「未設定」誤診につながる
-  if (error) {
-    console.error("Failed to read Toggl credentials from user_settings:", error.message)
-    return { queryFailed: true }
-  }
+  // オーナーのトークンで取得する誤動作や「未設定」誤診につながる。復号できないときも同じ
+  if (saved.queryFailed || saved.decryptFailed) return { queryFailed: true }
+  const data = { toggl_api_token: saved.apiToken, toggl_workspace_id: saved.workspaceId }
 
   // 環境変数の資格情報はオーナー本人にだけ許可する。
   // 誰でも使えると、自分のトークンを保存していない別ユーザーに

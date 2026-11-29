@@ -115,6 +115,10 @@ export interface WeeklyReportSettings {
 export interface UserSettings {
   id: string
   user_id: string
+  /**
+   * Toggl の API トークン（画面で使う値）。2026-11-30 から、データベースには暗号文（toggl_api_token_enc）で置き、この値は
+   * /api/toggl/credentials から受け取って入れる（鍵をまだ入れていない環境では、前と同じく平文の列の値）
+   */
   toggl_api_token?: string
   toggl_workspace_id?: string
   capture_interval: number
@@ -203,8 +207,69 @@ export const createOrUpdateUser = async (user: any) => {
 // このブランチが使う user_settings の列。旧クラウド版が使う gemini_api_key / gemini_model は読まない
 // （テーブルは共用。列は残置しているが、このコードは読み書きしない。CLAUDE.md）。
 // 列は 2026-11-08 に PostgREST へ問い合わせて存在を確認済み（auto_sync_toggl は無いので外す）
+// toggl_api_token_enc（暗号文）は 2026-11-30 に足した列。読むのは「暗号化して保存済みか」を知るためだけで、画面には渡さない（下の withTogglToken）
 const USER_SETTINGS_COLUMNS =
-  "id, user_id, toggl_api_token, toggl_workspace_id, capture_interval, analysis_rules, nudge_preferences, weekly_report, activity_categories, created_at, updated_at"
+  "id, user_id, toggl_api_token, toggl_api_token_enc, toggl_workspace_id, capture_interval, analysis_rules, nudge_preferences, weekly_report, activity_categories, created_at, updated_at"
+
+// ---- Toggl のトークンの暗号化（2026-11-30 竹内さんの決定「暗号化してサーバーにおく」） ----
+// 暗号化と復号はサーバー側（/api/toggl/credentials）だけ。ここ（ブラウザ）は、その口で保存し・受け取る。
+// 画面の部品は今までどおり userSettings.toggl_api_token を使う（この中で埋める）ので、部品は変えていない。
+// サーバーに鍵がまだ無い（503 と code "enc-not-configured"）ときは、今までどおり平文の列に書く。
+
+const TOGGL_CREDENTIALS_API = "/api/toggl/credentials"
+/** いまの人の、復号済みのトークン（メモリだけ。ほかの設定を保存して返ってきた行にも入れ直すため） */
+let togglMemo: { userId: string; token: string; workspaceId: string } | null = null
+
+/** サーバーから、本人の復号済みの資格情報を受け取る。失敗したら null */
+async function fetchTogglFromServer(): Promise<{ token: string; workspaceId: string } | null> {
+  if (typeof fetch !== "function" || typeof window === "undefined") return null
+  try {
+    const res = await fetch(TOGGL_CREDENTIALS_API, { cache: "no-store" })
+    if (!res.ok) return null
+    const body = await res.json()
+    return typeof body?.apiToken === "string" && body.apiToken ? { token: body.apiToken, workspaceId: String(body.workspaceId ?? "") } : null
+  } catch {
+    return null
+  }
+}
+
+/** サーバーに暗号化して保存してもらう。"saved" / "not-configured"（鍵がまだ無い。平文の道へ）/ "failed" */
+async function saveTogglToServer(token: string, workspaceId: string): Promise<"saved" | "not-configured" | "failed"> {
+  if (typeof fetch !== "function" || typeof window === "undefined") return "not-configured"
+  try {
+    const res = await fetch(TOGGL_CREDENTIALS_API, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ apiToken: token, workspaceId }),
+    })
+    if (res.ok) return "saved"
+    const body = await res.json().catch(() => null)
+    // 口そのものが無い（古いデプロイ）ときも、今までの道で保存する
+    if (res.status === 404 || body?.code === "enc-not-configured") return "not-configured"
+    return "failed"
+  } catch {
+    return "failed"
+  }
+}
+
+/**
+ * データベースから読んだ行を、画面に渡す形にする: 暗号文の列は外し、暗号化して保存してある人には復号済みのトークンを入れる
+ * （覚えていればそれを、無ければサーバーに聞く）。受け取れなければ空のまま（画面は「未設定」と出す。入れ直せば直る）
+ */
+async function withTogglToken<T extends Record<string, any> | null>(userId: string, row: T): Promise<T> {
+  if (!row) return row
+  const { toggl_api_token_enc: enc, ...rest } = row as Record<string, any>
+  if (!enc) {
+    if (togglMemo?.userId === userId) togglMemo = null
+    return rest as T
+  }
+  if (togglMemo?.userId !== userId) {
+    const got = await fetchTogglFromServer()
+    togglMemo = got ? { userId, ...got } : null
+  }
+  if (togglMemo) return { ...rest, toggl_api_token: togglMemo.token, toggl_workspace_id: togglMemo.workspaceId || rest.toggl_workspace_id } as unknown as T
+  return rest as T
+}
 
 export const getUserSettings = async (userId: string) => {
   // .single() は0行を PGRST116 エラーにするため「未作成」と「取得失敗」を区別できない。
@@ -212,7 +277,9 @@ export const getUserSettings = async (userId: string) => {
   // 読む側も 1 行に絞って読む。重複は過去の同時ロードで起こり得た）
   const { data, error } = await supabase.from("user_settings").select(USER_SETTINGS_COLUMNS).eq("user_id", userId).limit(1)
   const rows = data as any[] | null
-  return { data: (rows && rows.length > 0 ? rows[0] : null) as UserSettings | null, error }
+  // 読み直しのたびにサーバーへ聞き直す（別の端末で入れ直したトークンを拾う）
+  if (togglMemo?.userId === userId) togglMemo = null
+  return { data: (await withTogglToken(userId, rows && rows.length > 0 ? rows[0] : null)) as UserSettings | null, error }
 }
 
 /**
@@ -310,9 +377,28 @@ export const updateUserSettings = async (
   const payload: Record<string, any> = { ...settings, updated_at: new Date().toISOString() }
   let repairedUserRow = false
 
+  // Toggl のトークンは、サーバーで暗号化して保存する（鍵がまだ無いサーバーでは、今までどおり平文の列へ）
+  if ("toggl_api_token" in settings) {
+    const token = settings.toggl_api_token ?? ""
+    const workspaceId = token ? String(settings.toggl_workspace_id ?? "") : ""
+    const saved = await saveTogglToServer(token, workspaceId)
+    if (saved === "failed") {
+      return { data: null, error: { message: "Failed to save Toggl credentials", cause: "unknown" } }
+    }
+    if (saved === "saved") {
+      // 外したとき（空文字）は、平文の列にも今までどおり空文字を書く（「自分で外した」の印。hooks/use-supabase-data.ts が、
+      // ほかの端末に残った古い退避コピーで復活させないために見る）。入れたときは、平文の列には書かない（サーバーが空にした）
+      if (token) {
+        delete payload.toggl_api_token
+        delete payload.toggl_workspace_id
+      }
+      togglMemo = token ? { userId, token, workspaceId } : null
+    }
+  }
+
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await writeUserSettingsOnce(userId, payload)
-    if (!error) return { data, error: null }
+    const { data: written, error } = await writeUserSettingsOnce(userId, payload)
+    if (!error) return { data: await withTogglToken(userId, written), error: null }
 
     const { cause, missingColumns } = classifyDbError(error)
     console.error("❌ user_settings write failed:", { code: error?.code, cause, missingColumns })

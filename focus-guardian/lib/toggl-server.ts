@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr"
+import { createClient } from "@supabase/supabase-js"
 import { cookies } from "next/headers"
 
 // Toggl連携APIルートの共通処理（認証・環境変数の所有者判定・入力検証）。
@@ -27,6 +28,25 @@ export async function getAuthenticatedUser() {
   const {
     data: { user },
   } = await supabase.auth.getUser()
+  return { user, supabase }
+}
+
+/**
+ * 要求の持ち主を決める。Authorization: Bearer <Supabase のアクセストークン> があればそれで（デスクトップ版。クッキーを持たない）、
+ * 無ければクッキーのセッションで（ブラウザ）。返す supabase は本人のセッションのもの（RLS の下で自分の行だけ触る）。
+ * トークンは Supabase に問い合わせて確かめる（中身を自分で読んで信じない）
+ */
+export async function getRequestUser(request: Request) {
+  const header = request.headers.get("authorization") ?? ""
+  const m = /^Bearer\s+([A-Za-z0-9._-]{20,4096})$/.exec(header.trim())
+  if (!m) return getAuthenticatedUser()
+  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    global: { headers: { Authorization: `Bearer ${m[1]}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  const {
+    data: { user },
+  } = await supabase.auth.getUser(m[1])
   return { user, supabase }
 }
 
