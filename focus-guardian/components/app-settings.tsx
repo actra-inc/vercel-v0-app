@@ -114,6 +114,14 @@ export function AppSettings({
         body: JSON.stringify({ language }),
       })
       const data = await res.json().catch(() => null)
+      if (res.status === 429) {
+        setWrTestResult(t('wr_errRateLimited'))
+        return
+      }
+      if (res.status === 403 && data?.error === "email_unconfirmed") {
+        setWrTestResult(t('wr_errEmailUnconfirmed'))
+        return
+      }
       if (!res.ok || !data) {
         setWrTestResult(t('wr_errFailed'))
         return

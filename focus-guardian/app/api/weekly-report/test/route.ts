@@ -11,6 +11,7 @@ import {
   isValidSlackWebhookUrl,
   normalizeReportLanguage,
 } from "@/lib/weekly-report"
+import { decideTestSend, TEST_LOG_KEY } from "@/lib/weekly-report-limit"
 
 // 実行時間の上限（秒）。vercel.json の functions グロブは App Router の出力パスに
 // 一致しない可能性があるため、Next.js 公式のルートセグメント設定で明示する
@@ -18,13 +19,18 @@ import {
 export const maxDuration = 30
 
 // テスト送信: 本人のセッション（RLS）で直近7日ぶんを集計し、
-// 設定どおりのチャネルへ即時配信する。service role は使わない
+// 設定どおりのチャネルへ即時配信する。service role は使わない。
+// 1 人あたりの回数の上限は lib/weekly-report-limit.ts（控えは本人の weekly_report に持つ）
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 export async function POST(request: Request) {
   const { user, supabase } = await getAuthenticatedUser()
   if (!user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 })
+  }
+  // メールアドレスの確認が済んでいない人には送らない
+  if (!user.email_confirmed_at) {
+    return NextResponse.json({ error: "email_unconfirmed" }, { status: 403 })
   }
 
   const { data: settings, error } = await supabase
@@ -36,7 +42,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "settings_fetch_failed" }, { status: 503 })
   }
 
-  const wr = (settings?.weekly_report ?? {}) as {
+  const rawWr = (settings?.weekly_report ?? {}) as Record<string, unknown>
+  const wr = rawWr as {
     channel?: string
     slackWebhookUrl?: string
     timezone?: string
@@ -58,6 +65,21 @@ export async function POST(request: Request) {
       : normalizeReportLanguage(wr.language)
 
   const now = new Date()
+
+  // 回数の上限。送る前に控えを保存する（保存できなければ送らない）
+  const decision = decideTestSend(rawWr[TEST_LOG_KEY], now.getTime())
+  if (!decision.ok) {
+    return NextResponse.json({ error: decision.error }, { status: 429 })
+  }
+  const { data: saved, error: saveError } = await supabase
+    .from("user_settings")
+    .update({ weekly_report: { ...rawWr, [TEST_LOG_KEY]: decision.nextLog } })
+    .eq("user_id", user.id)
+    .select("user_id")
+  if (saveError || !saved || saved.length === 0) {
+    return NextResponse.json({ error: "settings_save_failed" }, { status: 503 })
+  }
+
   const range = last7DaysRange(now, tz)
   const prevRange = last7DaysRange(new Date(now.getTime() - WEEK_MS), tz)
 

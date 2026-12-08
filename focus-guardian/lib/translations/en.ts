@@ -280,6 +280,8 @@ export const en: Record<TranslationKey, string> = {
   wr_errNoEmailKey: 'Email sending (RESEND_API_KEY) is not configured on the server. Set the Vercel environment variable.',
   wr_errNoSlackUrl: 'Slack Webhook URL is not set. Enter and save it above.',
   wr_errFailed: 'Test delivery failed. Check your connection and server configuration.',
+  wr_errRateLimited: 'You have reached the test delivery limit (3 per hour, 10 per day). Please try again later.',
+  wr_errEmailUnconfirmed: 'Your email address is not confirmed yet, so a test cannot be sent. Open the link in the confirmation email.',
 
   // Review fixes (2026-08-30): analysis / log operations
   wlp_errParseFailed: 'Could not interpret the AI response (this capture was not saved). Will retry on the next capture',

@@ -278,6 +278,8 @@ export const ja = {
   wr_errNoEmailKey: 'メール送信の設定（RESEND_API_KEY）がサーバーにありません。Vercelの環境変数を設定してください。',
   wr_errNoSlackUrl: 'Slack Webhook URLが未設定です。上の欄に入力して保存してください。',
   wr_errFailed: 'テスト送信に失敗しました。通信状態とサーバー設定を確認してください。',
+  wr_errRateLimited: 'テスト送信の回数の上限（1時間に3回・1日に10回）に達しました。しばらくしてからお試しください。',
+  wr_errEmailUnconfirmed: 'メールアドレスの確認が済んでいないため、テスト送信できません。確認のメールのリンクを開いてください。',
 
   // レビュー修正（2026-08-30）: 解析・ログ操作
   wlp_errParseFailed: 'AIの応答を解釈できませんでした（この回の記録は保存していません）。次回キャプチャで再試行します',
