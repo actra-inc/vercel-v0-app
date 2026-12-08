@@ -176,7 +176,8 @@ async function fetchTogglEntry(apiToken: string | undefined, workspaceId: string
     })
 
     if (!currentRes.ok) {
-      const errorText = await currentRes.text()
+      // ログに残す Toggl の返事の本文は先頭 200 文字まで
+      const errorText = (await currentRes.text().catch(() => "")).slice(0, 200)
       console.error(`Toggl current entry API responded with status ${currentRes.status}:`, errorText)
       // トークン断片や生レスポンスはクライアントへ返さない（ログにのみ残す）
       return NextResponse.json(
@@ -260,8 +261,11 @@ async function fetchTogglEntry(apiToken: string | undefined, workspaceId: string
     return NextResponse.json(responseData)
   } catch (e: any) {
     console.error("Toggl API error:", e)
+    // 内部のエラーの文は、開発時だけ返す
     return NextResponse.json(
-      { error: "Toggl API error", debug: { errorMessage: e.message } },
+      process.env.NODE_ENV === "production"
+        ? { error: "Toggl API error" }
+        : { error: "Toggl API error", debug: { errorMessage: e?.message } },
       { status: 500 },
     )
   }
