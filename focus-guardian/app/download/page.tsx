@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DownloadHero } from "@/components/download-hero"
-import { IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
+import { FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
 
 // アルファの間は検索に出さない（URL は配る相手に伝える。2026-12-10 関口さんの決定）
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default function DownloadPage() {
 
         <h1 className="mt-8 text-3xl font-bold text-gray-900">FlowNudge をダウンロード</h1>
         <p className="mt-3 text-gray-700 leading-relaxed">
-          作業中の脱線に気づかせる、集中のためのアプリです。画面の解析は、お使いの Mac の中だけで行い、画面の画像や文字を外に送りません。
+          作業中の脱線に気づかせる、集中のためのアプリです。画面の解析は、お使いの Mac の中の AI で行います。撮った画面の画像は Mac の外に送りません。
         </p>
 
         <div className="mt-8">
@@ -108,6 +108,100 @@ export default function DownloadPage() {
               アプリの案内に従って、ログイン、画面収録・アクセシビリティの許可、AI モデルのダウンロードを行います。作業ログの保存先（この Mac
               に保存／サーバーに保存）もここで選びます。お仕事で患者さん・お客さまの情報が画面に映る方は「この Mac に保存」をおすすめします。
             </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">作業ログの保存先は選べます</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[28rem] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-gray-300 text-left text-gray-900">
+                    <th className="py-2 pr-3 font-semibold"></th>
+                    <th className="py-2 pr-3 font-semibold">この Mac に保存</th>
+                    <th className="py-2 font-semibold">サーバーに保存</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-gray-200 align-top">
+                    <td className="py-2 pr-3 text-gray-900">作業ログの置き場所</td>
+                    <td className="py-2 pr-3">この Mac の中だけ</td>
+                    <td className="py-2">当社のサーバー（あなたと、運営者が技術的に見られる状態）</td>
+                  </tr>
+                  <tr className="border-b border-gray-200 align-top">
+                    <td className="py-2 pr-3 text-gray-900">Web のダッシュボード・週次メール</td>
+                    <td className="py-2 pr-3">使えません</td>
+                    <td className="py-2">使えます</td>
+                  </tr>
+                  <tr className="align-top">
+                    <td className="py-2 pr-3 text-gray-900">Mac を替えたとき</td>
+                    <td className="py-2 pr-3">引き継がれません</td>
+                    <td className="py-2">引き継がれます</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3">
+              作業ログは、AI が画面を見て書く短い説明文（例：「資料作成」）と、使ったアプリ・サイトの名前です。説明文には、画面に映っていた人の名前や文書の題名などが入ることがあります。「サーバーに保存」では、これがサーバーに保存されます。お仕事で患者さん・お客さまの情報が画面に映る方は「この Mac に保存」を選んでください。保存先は、あとから設定で変えられます。
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">Mac の外に送るもの・送らないもの</h2>
+            <p className="font-semibold text-gray-900">送らないもの</p>
+            <ul className="mt-1 list-disc list-inside space-y-1">
+              <li>撮った画面の画像</li>
+              <li>ウィンドウの題名、表示していたページの URL 全体</li>
+              <li>キーボードで打った内容</li>
+            </ul>
+            <p className="mt-4 font-semibold text-gray-900">送るもの</p>
+            <ul className="mt-1 list-disc list-inside space-y-1">
+              <li>「サーバーに保存」を選んだ場合：作業ログ（上の説明文と、アプリ・サイトの名前）</li>
+              <li>
+                利用状況の数字（解析した回数と時間など。アカウントに結び付きます）。どのアプリやサイトを見たかは含みません。初期設定でオンで、設定で止められます。
+              </li>
+              <li>ログインと設定の情報（Google アカウントのメールアドレスなど）</li>
+              <li>Google カレンダーへの書き込みをオンにした場合・計画で予定を動かした場合：作業の名前と時刻、動かした予定の時刻を、あなたのカレンダーへ</li>
+              <li>初回だけ：AI モデルの取得のため、Hugging Face へのファイルの要求（画面の情報は送りません）</li>
+            </ul>
+            <p className="mt-3 text-sm">
+              くわしくは
+              <Link href="/privacy" className="text-blue-600 hover:underline">
+                プライバシーポリシー
+              </Link>
+              をご覧ください。
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">困ったとき・感想</h2>
+            <p>「ここで分からなくなった」「これはいらない」が一番ありがたいです。短くてかまいません。</p>
+            <div className="mt-3">
+              {FEEDBACK_URL ? (
+                <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                  不具合・感想を送る（フォーム）
+                </a>
+              ) : (
+                <p className="text-sm text-gray-600">フォームは準備中です。招待した者に直接お知らせください。</p>
+              )}
+            </div>
+            <ul className="mt-3 list-disc list-inside space-y-1 text-sm">
+              <li>Mac が重い → 設定の「端末内 AI」で「軽量」にします。使わない間は「解析停止」を押します。</li>
+              <li>AI モデルの取得が止まった → もう一度「モデルを取得」を押すと、続きから取ります。</li>
+              <li>許可したのに「未許可」のまま → FlowNudge を終了して、開き直します。</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">やめるとき</h2>
+            <p>
+              FlowNudge でログアウトしてから終了し、「アプリケーション」フォルダの FlowNudge をゴミ箱に入れます。Mac
+              の中の記録と AI モデル（数 GB）も消すときは、Finder の「移動」→「フォルダへ移動」で次の 3 つのフォルダを削除します。
+            </p>
+            <ul className="mt-2 space-y-1 text-sm">
+              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/Application Support/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/Caches/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
+            </ul>
           </section>
 
           <section className="text-sm text-gray-600 space-y-1 border-t border-gray-200 pt-6">

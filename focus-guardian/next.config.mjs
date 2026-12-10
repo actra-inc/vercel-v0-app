@@ -32,6 +32,10 @@ const nextConfig = {
     NEXT_PUBLIC_BUILD_BRANCH: process.env.VERCEL_GIT_COMMIT_REF || "local",
     NEXT_PUBLIC_BUILD_ENV: process.env.VERCEL_ENV || "development",
   },
+  // α 版の案内（/alpha）は、ダウンロードページ（/download）にまとめた。前に配ったリンクのために転送する
+  async redirects() {
+    return [{ source: "/alpha", destination: "/download", permanent: false }]
+  },
   webpack(config) {
     // Tesseract.js (WASM + Web Worker) の互換性確保
     config.resolve.alias.canvas = false

@@ -20,6 +20,9 @@ export const MAC_NOTARIZED = false
 /** iPhone・iPad 版のリンク（App Store。配布が始まるまでは null で「準備中」と出す） */
 export const IOS_APP_STORE_URL: string | null = null
 
+/** 不具合・感想の Google フォーム（Vercel の環境変数。/alpha のときと同じ名前。未設定なら「準備中」と出す） */
+export const FEEDBACK_URL = process.env.NEXT_PUBLIC_ALPHA_FEEDBACK_URL ?? ""
+
 export type Platform = "mac" | "ios" | "other"
 
 /** ブラウザの情報から端末の種類を決める（純関数）。iPad の Safari は Mac と名乗ることがあるので、触れる画面なら iOS とみなす */

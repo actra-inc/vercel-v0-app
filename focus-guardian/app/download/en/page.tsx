@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DownloadHero } from "@/components/download-hero"
-import { IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
+import { FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
 
 // Not indexed during the alpha (the URL is shared with the people we invite).
 export const metadata: Metadata = {
@@ -25,8 +25,8 @@ export default function DownloadPageEn() {
 
         <h1 className="mt-8 text-3xl font-bold text-gray-900">Download FlowNudge</h1>
         <p className="mt-3 text-gray-700 leading-relaxed">
-          An app that helps you stay focused by noticing when you drift away from your work. Screen analysis runs only on your Mac;
-          screen images and on-screen text are never sent out.
+          An app that helps you stay focused by noticing when you drift away from your work. Screen analysis is done by an AI on your
+          Mac. Screen images are never sent off your Mac.
         </p>
 
         <div className="mt-8">
@@ -110,6 +110,99 @@ export default function DownloadPageEn() {
               work logs are kept (on this Mac or on the server). If information about patients or customers appears on your screen at work, we
               recommend &quot;Keep on this Mac&quot;.
             </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">You choose where work logs are kept</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[28rem] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-gray-300 text-left text-gray-900">
+                    <th className="py-2 pr-3 font-semibold"></th>
+                    <th className="py-2 pr-3 font-semibold">Keep on this Mac</th>
+                    <th className="py-2 font-semibold">Keep on the server</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-gray-200 align-top">
+                    <td className="py-2 pr-3 text-gray-900">Where work logs are kept</td>
+                    <td className="py-2 pr-3">Only on this Mac</td>
+                    <td className="py-2">On our servers (you, and the operator can technically access them)</td>
+                  </tr>
+                  <tr className="border-b border-gray-200 align-top">
+                    <td className="py-2 pr-3 text-gray-900">Web dashboard and weekly email</td>
+                    <td className="py-2 pr-3">Not available</td>
+                    <td className="py-2">Available</td>
+                  </tr>
+                  <tr className="align-top">
+                    <td className="py-2 pr-3 text-gray-900">When you switch Macs</td>
+                    <td className="py-2 pr-3">Not carried over</td>
+                    <td className="py-2">Carried over</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3">
+              A work log is a short description the AI writes after looking at your screen (for example, &quot;Writing a report&quot;) and the
+              names of the apps and sites you used. The description may include names of people or document titles shown on your screen. With
+              &quot;Keep on the server&quot;, this is stored on our servers. If information about patients or customers appears on your screen at
+              work, choose &quot;Keep on this Mac&quot;. You can change this later in Settings.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">What leaves your Mac and what doesn&apos;t</h2>
+            <p className="font-semibold text-gray-900">Never sent</p>
+            <ul className="mt-1 list-disc list-inside space-y-1">
+              <li>Screen images</li>
+              <li>Window titles and full page URLs</li>
+              <li>What you type</li>
+            </ul>
+            <p className="mt-4 font-semibold text-gray-900">Sent</p>
+            <ul className="mt-1 list-disc list-inside space-y-1">
+              <li>If you choose &quot;Keep on the server&quot;: work logs (the descriptions above and app and site names)</li>
+              <li>
+                Usage figures (such as how many times and how long analysis ran; linked to your account). They don&apos;t include which apps or
+                sites you used. On by default; you can turn this off in Settings.
+              </li>
+              <li>Sign-in and settings data (such as your Google account email address)</li>
+              <li>If you turn on writing to Google Calendar, or move an event on the Plan timeline: task names and times, and the new time of the moved event, to your own calendar</li>
+              <li>First time only: requests for the AI model files to Hugging Face (no screen information)</li>
+            </ul>
+            <p className="mt-3 text-sm">
+              For details, see the{" "}
+              <Link href="/privacy/en" className="text-blue-600 hover:underline">
+                Privacy Policy
+              </Link>
+              .
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">Help and feedback</h2>
+            <p>Tell us where you got stuck or what you don&apos;t need. Short notes are fine.</p>
+            <div className="mt-3">
+              {FEEDBACK_URL ? (
+                <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                  Send a bug report or feedback (form)
+                </a>
+              ) : (
+                <p className="text-sm text-gray-600">The form is coming soon. Please contact the person who invited you.</p>
+              )}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">Uninstall</h2>
+            <p>
+              Sign out in FlowNudge, quit it, and move FlowNudge from the Applications folder to the Trash. To also delete the records on your Mac
+              and the AI model (several GB), use Finder &gt; Go &gt; Go to Folder and delete these three folders:
+            </p>
+            <ul className="mt-2 space-y-1 text-sm">
+              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/Application Support/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/Caches/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
+            </ul>
           </section>
 
           <section className="text-sm text-gray-600 space-y-1 border-t border-gray-200 pt-6">
