@@ -311,6 +311,8 @@ export const en: Record<TranslationKey, string> = {
   // Landing page
   lp_signIn: 'Sign in with Google',
   lp_getStarted: 'Get Started with Google',
+  lp_downloadMac: 'Download for Mac',
+  lp_downloadMacLead: 'There is also a Mac app (screen analysis runs on an AI on your Mac) → Download',
   lp_tagline: 'AI-Powered Focus & Productivity Tracking',
   lp_heroDesc: 'FlowNudge automatically monitors your screen activity, detects distractions using AI, and generates detailed productivity reports to help you stay focused and achieve deep work.',
   lp_howTitle: 'How FlowNudge Works',

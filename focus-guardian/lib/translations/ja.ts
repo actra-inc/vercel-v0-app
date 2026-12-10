@@ -309,6 +309,8 @@ export const ja = {
   // ログイン前ページ（LP）
   lp_signIn: 'Googleでログイン',
   lp_getStarted: 'Googleで始める',
+  lp_downloadMac: 'Mac 版をダウンロード',
+  lp_downloadMacLead: 'Mac 版のアプリもあります（画面の解析を Mac の中の AI で行います）→ ダウンロード',
   lp_tagline: 'AIで集中と生産性を見守る',
   lp_heroDesc: 'FlowNudgeは画面の作業内容を自動で見守り、AIで脱線を検知し、集中を取り戻すためのレポートを自動で作成します。',
   lp_howTitle: 'FlowNudgeの仕組み',

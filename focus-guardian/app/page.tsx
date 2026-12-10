@@ -646,10 +646,15 @@ const Page = () => {
               <img src="/flownudge-logo.png" alt="FlowNudge" className="h-9 w-9 object-contain" />
               <span className="text-xl font-bold text-gray-900">FlowNudge</span>
             </div>
-            <Button onClick={handleSignIn} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
-              <GoogleIcon />
-              {t('lp_signIn')}
-            </Button>
+            <div className="flex items-center gap-4">
+              <a href={language === "en" ? "/download/en" : "/download"} className="text-sm font-medium text-gray-700 hover:text-gray-900 hover:underline">
+                {t('lp_downloadMac')}
+              </a>
+              <Button onClick={handleSignIn} className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
+                <GoogleIcon />
+                {t('lp_signIn')}
+              </Button>
+            </div>
           </div>
         </header>
 
@@ -682,6 +687,11 @@ const Page = () => {
               <GoogleIcon />
               {t('lp_getStarted')}
             </Button>
+            <p className="mt-6 text-sm text-gray-600">
+              <a href={language === "en" ? "/download/en" : "/download"} className="font-medium text-orange-700 hover:underline">
+                {t('lp_downloadMacLead')}
+              </a>
+            </p>
           </div>
         </section>
 
@@ -759,6 +769,8 @@ const Page = () => {
               <a href="/privacy" className="hover:text-gray-600 hover:underline">{t('page_privacyPolicy')}</a>
               <span>·</span>
               <a href="/terms" className="hover:text-gray-600 hover:underline">{t('page_termsOfService')}</a>
+              <span>·</span>
+              <a href={language === "en" ? "/download/en" : "/download"} className="hover:text-gray-600 hover:underline">{t('lp_downloadMac')}</a>
             </div>
           </div>
           <div className="container mx-auto mt-4 text-center">
