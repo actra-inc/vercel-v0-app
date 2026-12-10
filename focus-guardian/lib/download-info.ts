@@ -1,0 +1,30 @@
+// ダウンロードページ（/download・/download/en）に出す版とリンク。
+// .dmg は配布用の公開リポジトリ actra-inc/flownudge-releases の GitHub Releases に置く。
+// ボタンは「最新の Release の、決まった名前のファイル」を指すので、版を上げてもこの URL は変わらない
+// （Release に Pre-release の印を付けると latest から外れるので付けない）。版を上げたら MAC_VERSION だけ直す。
+
+export const RELEASES_REPO_URL = "https://github.com/actra-inc/flownudge-releases"
+
+/** 最新の Mac 版（.dmg）。Release ごとに FlowNudge-mac.dmg という名前でも置く */
+export const MAC_DOWNLOAD_URL = `${RELEASES_REPO_URL}/releases/latest/download/FlowNudge-mac.dmg`
+
+/** すべての版（変わったこと・SHA-256 は各 Release の本文に書く） */
+export const RELEASES_LIST_URL = `${RELEASES_REPO_URL}/releases`
+
+/** いま配っている Mac 版の版 */
+export const MAC_VERSION = "0.2.43"
+
+/** 公証つきの版か（false のあいだは、はじめて開くときの手順をページに出す） */
+export const MAC_NOTARIZED = false
+
+/** iPhone・iPad 版のリンク（App Store。配布が始まるまでは null で「準備中」と出す） */
+export const IOS_APP_STORE_URL: string | null = null
+
+export type Platform = "mac" | "ios" | "other"
+
+/** ブラウザの情報から端末の種類を決める（純関数）。iPad の Safari は Mac と名乗ることがあるので、触れる画面なら iOS とみなす */
+export function detectPlatform(userAgent: string, maxTouchPoints: number): Platform {
+  if (/iPhone|iPad|iPod/.test(userAgent)) return "ios"
+  if (/Macintosh|Mac OS X/.test(userAgent)) return maxTouchPoints > 1 ? "ios" : "mac"
+  return "other"
+}
