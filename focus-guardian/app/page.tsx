@@ -22,7 +22,7 @@ import { ReportsTab } from "@/components/reports-tab"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Settings, LogOut, Activity, FileText, BarChart3, Camera, Brain, Calendar, Shield, CheckCircle, TrendingUp } from "lucide-react"
+import { Settings, LogOut, Activity, FileText, BarChart3, Camera, Brain, Calendar, Shield, CheckCircle, TrendingUp, Download } from "lucide-react"
 import { ActivityBreakdown, DEFAULT_CATEGORIES, type ActivityCategory } from "@/components/activity-breakdown"
 import { VersionBadge } from "@/components/version-badge"
 import { useTranslation } from "@/lib/i18n"
@@ -683,15 +683,19 @@ const Page = () => {
             <h1 className="text-5xl font-bold text-gray-900 mb-4">FlowNudge</h1>
             <p className="text-2xl font-medium text-orange-600 mb-6">{t('lp_tagline')}</p>
             <p className="text-lg text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">{t('lp_heroDesc')}</p>
-            <Button onClick={handleSignIn} size="lg" className="bg-white text-gray-800 hover:bg-gray-50 border border-gray-300 shadow-md text-base px-8 py-6 h-auto gap-3">
-              <GoogleIcon />
-              {t('lp_getStarted')}
-            </Button>
-            <p className="mt-6 text-sm text-gray-600">
-              <a href={language === "en" ? "/download/en" : "/download"} className="font-medium text-orange-700 hover:underline">
-                {t('lp_downloadMacLead')}
-              </a>
-            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Button onClick={handleSignIn} size="lg" className="bg-white text-gray-800 hover:bg-gray-50 border border-gray-300 shadow-md text-base px-8 py-6 h-auto gap-3">
+                <GoogleIcon />
+                {t('lp_getStarted')}
+              </Button>
+              {/* ダウンロードのボタン（2026-12-10 関口さん: 「Googleで始める」の右に同じ大きさで。色はデスクトップ版の基本の色 #ffd700・文字は墨） */}
+              <Button asChild size="lg" className="bg-[#ffd700] text-[#1c1c1c] hover:bg-[#f5cc00] border border-[#ffd700] shadow-md text-base px-8 py-6 h-auto gap-3">
+                <a href={language === "en" ? "/download/en" : "/download"}>
+                  <Download className="h-5 w-5" />
+                  {t('lp_downloadMac')}
+                </a>
+              </Button>
+            </div>
           </div>
         </section>
 
