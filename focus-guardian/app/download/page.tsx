@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DownloadHero } from "@/components/download-hero"
-import { FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
+import { DOWNLOAD_FONT, FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
 
 // アルファの間は検索に出さない（URL は配る相手に伝える。2026-12-10 関口さんの決定）
 export const metadata: Metadata = {
@@ -12,19 +12,19 @@ export const metadata: Metadata = {
 
 export default function DownloadPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white text-[#1c1c1c]" style={DOWNLOAD_FONT}>
       <div className="max-w-3xl mx-auto px-6 py-12">
         <div className="flex items-center justify-between text-sm">
-          <Link href="/" className="text-blue-600 hover:underline">
+          <Link href="/" className="text-[#c46800] hover:underline">
             ← FlowNudge トップへ
           </Link>
-          <Link href="/download/en" className="text-blue-600 hover:underline">
+          <Link href="/download/en" className="text-[#c46800] hover:underline">
             English
           </Link>
         </div>
 
-        <h1 className="mt-8 text-3xl font-bold text-gray-900">FlowNudge をダウンロード</h1>
-        <p className="mt-3 text-gray-700 leading-relaxed">
+        <h1 className="mt-8 text-3xl font-bold text-[#1c1c1c]">FlowNudge をダウンロード</h1>
+        <p className="mt-3 text-[#484848] leading-relaxed">
           作業中の脱線に気づかせる、集中のためのアプリです。画面の解析は、お使いの Mac の中の AI で行います。撮った画面の画像は Mac の外に送りません。
         </p>
 
@@ -33,36 +33,36 @@ export default function DownloadPage() {
         </div>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
-          <section className="rounded-lg border border-gray-200 p-5">
-            <h2 className="text-lg font-semibold text-gray-900">Mac 版</h2>
-            <p className="mt-2 text-sm text-gray-600">
+          <section className="rounded-lg border border-[#dcdcdc] p-5">
+            <h2 className="text-lg font-semibold text-[#1c1c1c]">Mac 版</h2>
+            <p className="mt-2 text-sm text-[#686868]">
               {MAC_VERSION}
               {MAC_NOTARIZED ? "" : "（試し配布の版）"}
             </p>
-            <a href={MAC_DOWNLOAD_URL} className="mt-3 inline-block text-blue-600 hover:underline">
+            <a href={MAC_DOWNLOAD_URL} className="mt-3 inline-block text-[#c46800] hover:underline">
               ダウンロード（.dmg）
             </a>
           </section>
-          <section className="rounded-lg border border-gray-200 p-5">
-            <h2 className="text-lg font-semibold text-gray-900">iPhone・iPad 版</h2>
+          <section className="rounded-lg border border-[#dcdcdc] p-5">
+            <h2 className="text-lg font-semibold text-[#1c1c1c]">iPhone・iPad 版</h2>
             {IOS_APP_STORE_URL ? (
               <a
                 href={IOS_APP_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-block text-blue-600 hover:underline"
+                className="mt-3 inline-block text-[#c46800] hover:underline"
               >
                 App Store で入手
               </a>
             ) : (
-              <p className="mt-2 text-sm text-gray-600">準備中です。</p>
+              <p className="mt-2 text-sm text-[#686868]">準備中です。</p>
             )}
           </section>
         </div>
 
-        <div className="mt-12 space-y-8 text-gray-700 leading-relaxed">
+        <div className="mt-12 space-y-8 text-[#484848] leading-relaxed">
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">動作環境（Mac 版）</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">動作環境（Mac 版）</h2>
             <ul className="list-disc list-inside space-y-1">
               <li>macOS 15 以降</li>
               <li>Apple シリコンの Mac（M1 以降）。Intel の Mac では動きません。</li>
@@ -76,15 +76,15 @@ export default function DownloadPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">インストール</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">インストール</h2>
             <ol className="list-decimal list-inside space-y-1">
               <li>ダウンロードした .dmg をダブルクリックします。</li>
               <li>開いた窓で、FlowNudge のアイコンを「Applications」フォルダへドラッグします。</li>
               <li>「アプリケーション」フォルダの FlowNudge を開きます。</li>
             </ol>
             {!MAC_NOTARIZED && (
-              <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm space-y-2">
-                <p className="font-semibold text-gray-900">はじめて開くとき（試し配布の版）</p>
+              <div className="mt-4 p-4 bg-[#fffbe0] border border-[#ffd700] rounded-lg text-sm space-y-2">
+                <p className="font-semibold text-[#1c1c1c]">はじめて開くとき（試し配布の版）</p>
                 <p>
                   この版は、Apple の確認（公証）を受ける前の版です。はじめて開くと「開発元を検証できないため開けません」と出ます。次の手順で 1
                   回だけ許可してください。公証を受けた版に替わったら、この手順は要らなくなります。
@@ -103,7 +103,7 @@ export default function DownloadPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">はじめての設定</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">はじめての設定</h2>
             <p>
               アプリの案内に従って、ログイン、画面収録・アクセシビリティの許可、AI モデルのダウンロードを行います。作業ログの保存先（この Mac
               に保存／サーバーに保存）もここで選びます。お仕事で患者さん・お客さまの情報が画面に映る方は「この Mac に保存」をおすすめします。
@@ -111,29 +111,29 @@ export default function DownloadPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">作業ログの保存先は選べます</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">作業ログの保存先は選べます</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[28rem] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-gray-300 text-left text-gray-900">
+                  <tr className="border-b border-[#dcdcdc] text-left text-[#1c1c1c]">
                     <th className="py-2 pr-3 font-semibold"></th>
                     <th className="py-2 pr-3 font-semibold">この Mac に保存</th>
                     <th className="py-2 font-semibold">サーバーに保存</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-b border-gray-200 align-top">
-                    <td className="py-2 pr-3 text-gray-900">作業ログの置き場所</td>
+                  <tr className="border-b border-[#dcdcdc] align-top">
+                    <td className="py-2 pr-3 text-[#1c1c1c]">作業ログの置き場所</td>
                     <td className="py-2 pr-3">この Mac の中だけ</td>
                     <td className="py-2">当社のサーバー（あなたと、運営者が技術的に見られる状態）</td>
                   </tr>
-                  <tr className="border-b border-gray-200 align-top">
-                    <td className="py-2 pr-3 text-gray-900">Web のダッシュボード・週次メール</td>
+                  <tr className="border-b border-[#dcdcdc] align-top">
+                    <td className="py-2 pr-3 text-[#1c1c1c]">Web のダッシュボード・週次メール</td>
                     <td className="py-2 pr-3">使えません</td>
                     <td className="py-2">使えます</td>
                   </tr>
                   <tr className="align-top">
-                    <td className="py-2 pr-3 text-gray-900">Mac を替えたとき</td>
+                    <td className="py-2 pr-3 text-[#1c1c1c]">Mac を替えたとき</td>
                     <td className="py-2 pr-3">引き継がれません</td>
                     <td className="py-2">引き継がれます</td>
                   </tr>
@@ -146,14 +146,14 @@ export default function DownloadPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">Mac の外に送るもの・送らないもの</h2>
-            <p className="font-semibold text-gray-900">送らないもの</p>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">Mac の外に送るもの・送らないもの</h2>
+            <p className="font-semibold text-[#1c1c1c]">送らないもの</p>
             <ul className="mt-1 list-disc list-inside space-y-1">
               <li>撮った画面の画像</li>
               <li>ウィンドウの題名、表示していたページの URL 全体</li>
               <li>キーボードで打った内容</li>
             </ul>
-            <p className="mt-4 font-semibold text-gray-900">送るもの</p>
+            <p className="mt-4 font-semibold text-[#1c1c1c]">送るもの</p>
             <ul className="mt-1 list-disc list-inside space-y-1">
               <li>「サーバーに保存」を選んだ場合：作業ログ（上の説明文と、アプリ・サイトの名前）</li>
               <li>
@@ -165,7 +165,7 @@ export default function DownloadPage() {
             </ul>
             <p className="mt-3 text-sm">
               くわしくは
-              <Link href="/privacy" className="text-blue-600 hover:underline">
+              <Link href="/privacy" className="text-[#c46800] hover:underline">
                 プライバシーポリシー
               </Link>
               をご覧ください。
@@ -173,15 +173,15 @@ export default function DownloadPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">困ったとき・感想</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">困ったとき・感想</h2>
             <p>「ここで分からなくなった」「これはいらない」が一番ありがたいです。短くてかまいません。</p>
             <div className="mt-3">
               {FEEDBACK_URL ? (
-                <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="text-[#c46800] hover:underline">
                   不具合・感想を送る（フォーム）
                 </a>
               ) : (
-                <p className="text-sm text-gray-600">フォームは準備中です。招待した者に直接お知らせください。</p>
+                <p className="text-sm text-[#686868]">フォームは準備中です。招待した者に直接お知らせください。</p>
               )}
             </div>
             <ul className="mt-3 list-disc list-inside space-y-1 text-sm">
@@ -192,30 +192,30 @@ export default function DownloadPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">やめるとき</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">やめるとき</h2>
             <p>
               FlowNudge でログアウトしてから終了し、「アプリケーション」フォルダの FlowNudge をゴミ箱に入れます。Mac
               の中の記録と AI モデル（数 GB）も消すときは、Finder の「移動」→「フォルダへ移動」で次の 3 つのフォルダを削除します。
             </p>
             <ul className="mt-2 space-y-1 text-sm">
-              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/Application Support/com.flownudge.desktop</code></li>
-              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/Caches/com.flownudge.desktop</code></li>
-              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/Application Support/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/Caches/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
             </ul>
           </section>
 
-          <section className="text-sm text-gray-600 space-y-1 border-t border-gray-200 pt-6">
+          <section className="text-sm text-[#686868] space-y-1 border-t border-[#dcdcdc] pt-6">
             <p>
-              <a href={RELEASES_LIST_URL} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              <a href={RELEASES_LIST_URL} target="_blank" rel="noopener noreferrer" className="text-[#c46800] hover:underline">
                 すべての版と変更点・SHA-256
               </a>
             </p>
             <p>
-              <Link href="/privacy" className="text-blue-600 hover:underline">
+              <Link href="/privacy" className="text-[#c46800] hover:underline">
                 プライバシーポリシー
               </Link>
               {" ・ "}
-              <Link href="/terms" className="text-blue-600 hover:underline">
+              <Link href="/terms" className="text-[#c46800] hover:underline">
                 利用規約
               </Link>
             </p>

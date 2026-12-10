@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DownloadHero } from "@/components/download-hero"
-import { FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
+import { DOWNLOAD_FONT, FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
 
 // Not indexed during the alpha (the URL is shared with the people we invite).
 export const metadata: Metadata = {
@@ -12,19 +12,19 @@ export const metadata: Metadata = {
 
 export default function DownloadPageEn() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white text-[#1c1c1c]" style={DOWNLOAD_FONT}>
       <div className="max-w-3xl mx-auto px-6 py-12">
         <div className="flex items-center justify-between text-sm">
-          <Link href="/" className="text-blue-600 hover:underline">
+          <Link href="/" className="text-[#c46800] hover:underline">
             ← Back to FlowNudge
           </Link>
-          <Link href="/download" className="text-blue-600 hover:underline">
+          <Link href="/download" className="text-[#c46800] hover:underline">
             日本語
           </Link>
         </div>
 
-        <h1 className="mt-8 text-3xl font-bold text-gray-900">Download FlowNudge</h1>
-        <p className="mt-3 text-gray-700 leading-relaxed">
+        <h1 className="mt-8 text-3xl font-bold text-[#1c1c1c]">Download FlowNudge</h1>
+        <p className="mt-3 text-[#484848] leading-relaxed">
           An app that helps you stay focused by noticing when you drift away from your work. Screen analysis is done by an AI on your
           Mac. Screen images are never sent off your Mac.
         </p>
@@ -34,36 +34,36 @@ export default function DownloadPageEn() {
         </div>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
-          <section className="rounded-lg border border-gray-200 p-5">
-            <h2 className="text-lg font-semibold text-gray-900">Mac</h2>
-            <p className="mt-2 text-sm text-gray-600">
+          <section className="rounded-lg border border-[#dcdcdc] p-5">
+            <h2 className="text-lg font-semibold text-[#1c1c1c]">Mac</h2>
+            <p className="mt-2 text-sm text-[#686868]">
               {MAC_VERSION}
               {MAC_NOTARIZED ? "" : " (trial build)"}
             </p>
-            <a href={MAC_DOWNLOAD_URL} className="mt-3 inline-block text-blue-600 hover:underline">
+            <a href={MAC_DOWNLOAD_URL} className="mt-3 inline-block text-[#c46800] hover:underline">
               Download (.dmg)
             </a>
           </section>
-          <section className="rounded-lg border border-gray-200 p-5">
-            <h2 className="text-lg font-semibold text-gray-900">iPhone and iPad</h2>
+          <section className="rounded-lg border border-[#dcdcdc] p-5">
+            <h2 className="text-lg font-semibold text-[#1c1c1c]">iPhone and iPad</h2>
             {IOS_APP_STORE_URL ? (
               <a
                 href={IOS_APP_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-block text-blue-600 hover:underline"
+                className="mt-3 inline-block text-[#c46800] hover:underline"
               >
                 Get it on the App Store
               </a>
             ) : (
-              <p className="mt-2 text-sm text-gray-600">Coming soon.</p>
+              <p className="mt-2 text-sm text-[#686868]">Coming soon.</p>
             )}
           </section>
         </div>
 
-        <div className="mt-12 space-y-8 text-gray-700 leading-relaxed">
+        <div className="mt-12 space-y-8 text-[#484848] leading-relaxed">
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">Requirements (Mac)</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">Requirements (Mac)</h2>
             <ul className="list-disc list-inside space-y-1">
               <li>macOS 15 or later</li>
               <li>A Mac with Apple silicon (M1 or later). It does not run on Intel Macs.</li>
@@ -77,15 +77,15 @@ export default function DownloadPageEn() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">Install</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">Install</h2>
             <ol className="list-decimal list-inside space-y-1">
               <li>Double-click the downloaded .dmg.</li>
               <li>In the window that opens, drag the FlowNudge icon to the Applications folder.</li>
               <li>Open FlowNudge from the Applications folder.</li>
             </ol>
             {!MAC_NOTARIZED && (
-              <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm space-y-2">
-                <p className="font-semibold text-gray-900">Opening it for the first time (trial build)</p>
+              <div className="mt-4 p-4 bg-[#fffbe0] border border-[#ffd700] rounded-lg text-sm space-y-2">
+                <p className="font-semibold text-[#1c1c1c]">Opening it for the first time (trial build)</p>
                 <p>
                   This build has not yet been notarized by Apple, so the first time you open it, macOS says it cannot verify the developer. Allow
                   it once as follows. Once notarized builds are available, this step will no longer be needed.
@@ -104,7 +104,7 @@ export default function DownloadPageEn() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">First-time setup</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">First-time setup</h2>
             <p>
               Follow the steps in the app to sign in, allow Screen Recording and Accessibility, and download the AI model. You also choose where
               work logs are kept (on this Mac or on the server). If information about patients or customers appears on your screen at work, we
@@ -113,29 +113,29 @@ export default function DownloadPageEn() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">You choose where work logs are kept</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">You choose where work logs are kept</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[28rem] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-gray-300 text-left text-gray-900">
+                  <tr className="border-b border-[#dcdcdc] text-left text-[#1c1c1c]">
                     <th className="py-2 pr-3 font-semibold"></th>
                     <th className="py-2 pr-3 font-semibold">Keep on this Mac</th>
                     <th className="py-2 font-semibold">Keep on the server</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-b border-gray-200 align-top">
-                    <td className="py-2 pr-3 text-gray-900">Where work logs are kept</td>
+                  <tr className="border-b border-[#dcdcdc] align-top">
+                    <td className="py-2 pr-3 text-[#1c1c1c]">Where work logs are kept</td>
                     <td className="py-2 pr-3">Only on this Mac</td>
                     <td className="py-2">On our servers (you, and the operator can technically access them)</td>
                   </tr>
-                  <tr className="border-b border-gray-200 align-top">
-                    <td className="py-2 pr-3 text-gray-900">Web dashboard and weekly email</td>
+                  <tr className="border-b border-[#dcdcdc] align-top">
+                    <td className="py-2 pr-3 text-[#1c1c1c]">Web dashboard and weekly email</td>
                     <td className="py-2 pr-3">Not available</td>
                     <td className="py-2">Available</td>
                   </tr>
                   <tr className="align-top">
-                    <td className="py-2 pr-3 text-gray-900">When you switch Macs</td>
+                    <td className="py-2 pr-3 text-[#1c1c1c]">When you switch Macs</td>
                     <td className="py-2 pr-3">Not carried over</td>
                     <td className="py-2">Carried over</td>
                   </tr>
@@ -151,14 +151,14 @@ export default function DownloadPageEn() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">What leaves your Mac and what doesn&apos;t</h2>
-            <p className="font-semibold text-gray-900">Never sent</p>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">What leaves your Mac and what doesn&apos;t</h2>
+            <p className="font-semibold text-[#1c1c1c]">Never sent</p>
             <ul className="mt-1 list-disc list-inside space-y-1">
               <li>Screen images</li>
               <li>Window titles and full page URLs</li>
               <li>What you type</li>
             </ul>
-            <p className="mt-4 font-semibold text-gray-900">Sent</p>
+            <p className="mt-4 font-semibold text-[#1c1c1c]">Sent</p>
             <ul className="mt-1 list-disc list-inside space-y-1">
               <li>If you choose &quot;Keep on the server&quot;: work logs (the descriptions above and app and site names)</li>
               <li>
@@ -171,7 +171,7 @@ export default function DownloadPageEn() {
             </ul>
             <p className="mt-3 text-sm">
               For details, see the{" "}
-              <Link href="/privacy/en" className="text-blue-600 hover:underline">
+              <Link href="/privacy/en" className="text-[#c46800] hover:underline">
                 Privacy Policy
               </Link>
               .
@@ -179,44 +179,44 @@ export default function DownloadPageEn() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">Help and feedback</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">Help and feedback</h2>
             <p>Tell us where you got stuck or what you don&apos;t need. Short notes are fine.</p>
             <div className="mt-3">
               {FEEDBACK_URL ? (
-                <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="text-[#c46800] hover:underline">
                   Send a bug report or feedback (form)
                 </a>
               ) : (
-                <p className="text-sm text-gray-600">The form is coming soon. Please contact the person who invited you.</p>
+                <p className="text-sm text-[#686868]">The form is coming soon. Please contact the person who invited you.</p>
               )}
             </div>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">Uninstall</h2>
+            <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">Uninstall</h2>
             <p>
               Sign out in FlowNudge, quit it, and move FlowNudge from the Applications folder to the Trash. To also delete the records on your Mac
               and the AI model (several GB), use Finder &gt; Go &gt; Go to Folder and delete these three folders:
             </p>
             <ul className="mt-2 space-y-1 text-sm">
-              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/Application Support/com.flownudge.desktop</code></li>
-              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/Caches/com.flownudge.desktop</code></li>
-              <li><code className="break-all rounded bg-gray-100 px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/Application Support/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/Caches/com.flownudge.desktop</code></li>
+              <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
             </ul>
           </section>
 
-          <section className="text-sm text-gray-600 space-y-1 border-t border-gray-200 pt-6">
+          <section className="text-sm text-[#686868] space-y-1 border-t border-[#dcdcdc] pt-6">
             <p>
-              <a href={RELEASES_LIST_URL} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              <a href={RELEASES_LIST_URL} target="_blank" rel="noopener noreferrer" className="text-[#c46800] hover:underline">
                 All versions, release notes and SHA-256
               </a>
             </p>
             <p>
-              <Link href="/privacy/en" className="text-blue-600 hover:underline">
+              <Link href="/privacy/en" className="text-[#c46800] hover:underline">
                 Privacy Policy
               </Link>
               {" · "}
-              <Link href="/terms/en" className="text-blue-600 hover:underline">
+              <Link href="/terms/en" className="text-[#c46800] hover:underline">
                 Terms of Service
               </Link>
             </p>

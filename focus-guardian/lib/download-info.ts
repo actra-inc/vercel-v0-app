@@ -23,6 +23,15 @@ export const IOS_APP_STORE_URL: string | null = null
 /** 不具合・感想の Google フォーム（Vercel の環境変数。/alpha のときと同じ名前。未設定なら「準備中」と出す） */
 export const FEEDBACK_URL = process.env.NEXT_PUBLIC_ALPHA_FEEDBACK_URL ?? ""
 
+/**
+ * ダウンロードページの色と字体は、デスクトップ版（flownudge-desktop の tailwind.config.ts・src/styles.css）にそろえる（2026-12-10 関口さん）。
+ * 白い地・墨の文字 #1c1c1c・基本の色 #ffd700（ダウンロードのボタン。地に載せる文字は墨）・青みのない灰色（線 #dcdcdc・薄い面 #f6f6f6・
+ * 説明の文字 #484848／#686868）・リンクはアクセントのオレンジの読める濃さ #c46800。色はページの中にクラスで直書きしている
+ */
+export const DOWNLOAD_FONT = {
+  fontFamily: '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif',
+} as const
+
 export type Platform = "mac" | "ios" | "other"
 
 /** ブラウザの情報から端末の種類を決める（純関数）。iPad の Safari は Mac と名乗ることがあるので、触れる画面なら iOS とみなす */

@@ -24,8 +24,8 @@ const TEXT = {
   },
 } as const
 
-const primary = "inline-flex items-center justify-center rounded-lg bg-gray-900 px-6 py-3 text-base font-semibold text-white hover:bg-gray-700"
-const secondary = "inline-flex items-center justify-center rounded-lg border border-gray-300 px-6 py-3 text-base font-semibold text-gray-900 hover:bg-gray-50"
+const primary = "inline-flex items-center justify-center rounded-lg bg-[#ffd700] px-6 py-3 text-base font-semibold text-[#1c1c1c] hover:bg-[#f5cc00]"
+const secondary = "inline-flex items-center justify-center rounded-lg border border-[#dcdcdc] px-6 py-3 text-base font-semibold text-[#1c1c1c] hover:bg-[#f6f6f6]"
 
 /** 開いた端末に合わせた大きなボタン。最初の描画（サーバー）では Mac 版を出し、読み込んだあとに端末で切り替える */
 export function DownloadHero({ lang }: { lang: Lang }) {
@@ -47,33 +47,33 @@ export function DownloadHero({ lang }: { lang: Lang }) {
         {t.ios}
       </a>
     ) : (
-      <span className="text-base text-gray-500">{t.iosSoon}</span>
+      <span className="text-base text-[#686868]">{t.iosSoon}</span>
     )
 
   if (platform === "ios") {
     return (
       <div className="space-y-3">
         {iosButton(primary)}
-        <p className="text-sm text-gray-500">{t.macOnPhone}</p>
+        <p className="text-sm text-[#686868]">{t.macOnPhone}</p>
       </div>
     )
   }
   if (platform === "other") {
     return (
       <div className="space-y-3">
-        <p className="text-gray-700">{t.other}</p>
+        <p className="text-[#484848]">{t.other}</p>
         <div className="flex flex-wrap items-center gap-3">
           {macButton(secondary)}
           {iosButton(secondary)}
         </div>
-        <p className="text-sm text-gray-500">{t.macNote(MAC_VERSION)}</p>
+        <p className="text-sm text-[#686868]">{t.macNote(MAC_VERSION)}</p>
       </div>
     )
   }
   return (
     <div className="space-y-3">
       {macButton(primary)}
-      <p className="text-sm text-gray-500">{t.macNote(MAC_VERSION)}</p>
+      <p className="text-sm text-[#686868]">{t.macNote(MAC_VERSION)}</p>
     </div>
   )
 }
