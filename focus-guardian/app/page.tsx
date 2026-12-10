@@ -684,12 +684,12 @@ const Page = () => {
             <p className="text-2xl font-medium text-orange-600 mb-6">{t('lp_tagline')}</p>
             <p className="text-lg text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">{t('lp_heroDesc')}</p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button onClick={handleSignIn} size="lg" className="bg-white text-gray-800 hover:bg-gray-50 border border-gray-300 shadow-md text-base px-8 py-6 h-auto gap-3">
+              <Button onClick={handleSignIn} size="lg" className="bg-white text-gray-800 hover:bg-gray-50 border border-gray-300 shadow-md text-base w-72 px-8 py-6 h-auto gap-3">
                 <GoogleIcon />
                 {t('lp_getStarted')}
               </Button>
-              {/* ダウンロードのボタン（2026-12-10 関口さん: 「Googleで始める」の右に同じ大きさで。色はデスクトップ版の基本の色 #ffd700・文字は墨） */}
-              <Button asChild size="lg" className="bg-[#ffd700] text-[#1c1c1c] hover:bg-[#f5cc00] border border-[#ffd700] shadow-md text-base px-8 py-6 h-auto gap-3">
+              {/* ダウンロードのボタン（2026-12-10 関口さん: 「Googleで始める」の右に同じ大きさで。幅は両方 w-72 にそろえる。色はデスクトップ版の基本の色 #ffd700・文字は墨） */}
+              <Button asChild size="lg" className="bg-[#ffd700] text-[#1c1c1c] hover:bg-[#f5cc00] border border-[#ffd700] shadow-md text-base w-72 px-8 py-6 h-auto gap-3">
                 <a href={language === "en" ? "/download/en" : "/download"}>
                   <Download className="h-5 w-5" />
                   {t('lp_downloadMac')}
