@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
+import { displayName } from "@/lib/login-providers"
 import {
   getCurrentUser,
   getUserSettings,
@@ -116,7 +117,8 @@ export function useSupabaseData() {
       setUser({
         id: currentUser.id,
         email: currentUser.email || "",
-        name: currentUser.user_metadata?.full_name || currentUser.email || "",
+        // Apple だけで入った人は、Apple から受け取ったお名前を出さない（プライバシーポリシー 1-1-2）
+        name: displayName(currentUser),
         avatar_url: currentUser.user_metadata?.avatar_url,
         created_at: currentUser.created_at || new Date().toISOString(),
         updated_at: new Date().toISOString(),

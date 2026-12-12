@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react"
 import { supabase } from "@/lib/supabase"
+import { calendarTokenFor, lastLoginProvider } from "@/lib/login-providers"
 import { useTranslation } from "@/lib/i18n"
 
 export interface CalendarEvent {
@@ -47,13 +48,26 @@ export function useGoogleCalendar() {
 
     try {
       const { data: { session } } = await supabase.auth.getSession()
-      const providerToken = session?.provider_token
+      // Google で入ったセッションのトークンだけを使う（Apple で入ったセッションの provider_token は Apple のもの。Google に送らない）
+      let lastProvider = null
+      try {
+        lastProvider = lastLoginProvider(window.localStorage)
+      } catch {
+        // 置き場が使えない
+      }
+      const access = calendarTokenFor(session, lastProvider)
 
-      if (!providerToken) {
+      if (!("token" in access)) {
+        if (access.reason === "apple-only") {
+          // Apple だけで入った人: Google で入り直すと別のアカウントになるので、「再ログイン」は勧めない
+          setError(t('cal_appleOnly'))
+          return
+        }
         setNeedsReauth(true)
         setError(t('cal_noAccess'))
         return
       }
+      const providerToken = access.token
 
       const now = new Date()
       const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()

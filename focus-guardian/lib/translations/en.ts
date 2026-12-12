@@ -293,6 +293,7 @@ export const en: Record<TranslationKey, string> = {
   pm_confirmDeleteDesc: 'This cannot be undone.',
   // Google Calendar
   cal_noAccess: 'No access to your calendar. Please sign in again.',
+  cal_appleOnly: 'Google Calendar is available when you sign in with Google. If you signed in with Apple, link Google in the desktop app\'s Settings first, then sign in with Google (signing in with Google before linking creates a separate account).',
   cal_tokenExpired: 'The access token has expired. Please sign in again.',
   cal_fetchFailed: 'Failed to fetch the calendar',
   cal_allDay: 'All day',
@@ -311,6 +312,8 @@ export const en: Record<TranslationKey, string> = {
   // Landing page
   lp_signIn: 'Sign in with Google',
   lp_getStarted: 'Get Started with Google',
+  lp_signInApple: 'Sign in with Apple',
+  lp_twoMethods: 'Google and Apple can be separate accounts until you link them in the desktop app\'s Settings. Sign in the same way you usually do.',
   lp_downloadMac: 'Download for Mac',
   lp_tagline: 'AI-Powered Focus & Productivity Tracking',
   lp_heroDesc: 'FlowNudge automatically monitors your screen activity, detects distractions using AI, and generates detailed productivity reports to help you stay focused and achieve deep work.',
@@ -334,6 +337,7 @@ export const en: Record<TranslationKey, string> = {
   lp_d3Desc: "Screenshots are captured only while analysis is running, resized in your browser, and analyzed on your device by Chrome's built-in AI (Gemini Nano). Images are never sent to FlowNudge's servers or to any external AI service — only the resulting text logs (activity, category, scores, and a short summary) are saved to your account.",
   lp_ctaTitle: 'Ready to boost your focus?',
   lp_ctaSub: 'Sign in with your Google account to get started for free.',
+  lp_ctaSubApple: 'Sign in with your Google account or Apple ID to get started for free.',
   lp_footerTagline: '— AI-powered focus tracking',
   lp_loginFailed: 'Login failed',
   lp_loginFailedRedirect: 'Add {url} to Supabase Authentication → URL Configuration → Redirect URLs.',
