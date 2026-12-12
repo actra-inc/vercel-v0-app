@@ -41,6 +41,7 @@ export default function TermsEnPage() {
               <li>Detecting off-task behavior through on-device screen analysis (browser built-in AI) and sending notifications</li>
               <li>Recording and managing work logs</li>
               <li>Optional weekly report delivery summarizing your work logs (email or Slack)</li>
+              <li>On-device screen analysis (by an AI running on your device) and on-device recording of time spent per app and site, through the macOS desktop application (the "Desktop version")</li>
             </ul>
           </section>
 
@@ -80,6 +81,8 @@ export default function TermsEnPage() {
                     <strong>Google Calendar read access</strong> (event title, start/end time,
                     description): used to fetch today's schedule for task planning display.
                   </li>
+                  <li>Creating, changing and deleting Google Calendar events (only in the Desktop version, when you turn this on in Settings or when you move an event on the Planner timeline yourself): used to write planned tasks and tracked records as events, and to change the time of events you move.</li>
+                  <li>The Desktop version reads the Google calendars you select in Settings (only your primary calendar by default). If you choose Google Calendar as the source of your current task, we read events within the next 8 hours (event title, start and end time, etc.) and use the event in progress as your current task for screen analysis, on your device. If you turn on the "Planner" feature, we also read and show the events in the days or week shown on the planner's timeline (including past days). Events are created, changed or deleted only through features you turn on in Settings (adding planned blocks or tracked records to Google Calendar; off by default) and when you move an event on the planner timeline yourself (Article 6-2, [TO CONFIRM: items 7 and 8; items 9 and 10 in the consolidated Article 6-2 of the 12-09 draft]).</li>
                 </ul>
               </li>
               <li>
@@ -87,10 +90,7 @@ export default function TermsEnPage() {
                 Company will never sell, share with third parties, or use this data for advertising
                 purposes.
               </li>
-              <li>
-                Google Calendar access is read-only. The Service will never add, modify, or delete
-                calendar entries.
-              </li>
+              <li>The Web version only reads Google Calendar. The Desktop version creates, changes or deletes calendar events only in the cases set out in Article 6-2, items 9 and 10.</li>
               <li>
                 Users may revoke the Service's access at any time from the{" "}
                 <a
@@ -129,8 +129,7 @@ export default function TermsEnPage() {
                 to retrieve current time-tracking records.
               </li>
               <li>
-                The Toggl Track API token and workspace ID are stored in the Company's database (Supabase),
-                protected by row-level security (RLS) so that only the User can access them. Only in
+                Your Toggl Track API token is encrypted on our server and stored, together with your workspace ID, in our database (Supabase) with row-level security (RLS) applied, in a form accessible only to you. The Desktop version also stores the API token in your Mac's Keychain. Only in
                 environments where this database storage is unavailable do we temporarily keep a copy in the
                 User's browser local storage so that the integration keeps working.
               </li>
@@ -138,6 +137,7 @@ export default function TermsEnPage() {
                 Toggl Track integration is optional. The core features of the Service remain available
                 without it.
               </li>
+              <li>In the Desktop version, if you choose Toggl Track as the source of your current task, the app queries the Toggl Track API directly from your device to fetch your running time entry, the list of your time entries from the last 7 days, and your projects. At your request, it may start, stop, edit or delete Toggl Track time entries. Your API token is encrypted on our server and stored in your account, and the Desktop version also stores it in your Mac's Keychain.</li>
             </ol>
           </section>
 
@@ -160,6 +160,24 @@ export default function TermsEnPage() {
                 This feature requires an environment that supports the browser's built-in AI (desktop Google
                 Chrome and sufficient device capability). The feature is unavailable in unsupported environments.
               </li>
+            </ol>
+          </section>
+
+          {/* Article 6-2 */}
+          <section>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">Article 6-2 (Desktop Version)</h2>
+            <ol className="list-decimal list-inside space-y-2">
+              <li>While you have analysis running, the Desktop version periodically captures images of your screen, the name and window title of the frontmost app, the URL of the page shown in your browser, and your idle time, and analyzes them on your device using an AI runtime running on your Mac (the AI runtime built into the Desktop version (llama.cpp), or Ollama if you have installed it). Images, screen content, window titles and URLs are never sent to our servers or to any external AI service. Temporary image files are deleted after each analysis. So that you can review them in the app, the latest screen and the screens of the 30 most recent work logs are kept in the app's memory only, and cleared when you quit the app, sign out, or turn off the display in Settings.</li>
+              <li>To record time spent per app and site, the Desktop version stores the time, app name, site host name and window title (unless you turn this off) on your Mac. These records are kept for 90 days by default and are deleted automatically after that. Timer time entries and projects, daily reports and Plan tasks are also stored only on your Mac. They have no retention period and stay until you delete them. On-device data is not removed by signing out or removing the app. How to delete it is set out in the Privacy Policy.</li>
+              <li>Work logs of the Desktop version (analysis text and summary reports) are stored where you choose (on your Mac or on our servers). What we store on our servers is: work logs if you choose "Keep on the server" (including if you have used the app since before you could choose), your settings, and the aggregate usage figures (on by default; can be turned off in Settings) and survey answers described in the Privacy Policy. We do not store timer time entries and projects, daily reports or Plan tasks.</li>
+              <li>The Desktop version requires a Mac with Apple silicon running macOS 15 or later, a downloaded AI model (first time only; an internet connection is required), and the Screen Recording, Accessibility and Automation permissions. Without the required permissions, or if your device does not have enough free memory, some or all of the features may be unavailable.</li>
+              <li>We distribute the Desktop version. It does not auto-update and does not send crash reports. You update it by obtaining a new version.</li>
+              <li>Please note that other people's personal or confidential information may appear on your screen while the Desktop version is analyzing it, and use the app in accordance with your organization's rules. If you use it where patient information or other sensitive personal information appears on screen, such as at a medical institution, you are responsible for choosing "Keep on this Mac" as the storage location for work logs and, as needed, setting "Screens not to record". The Desktop version cannot distinguish content in windows that are not frontmost, content on another display, or screens that are not registered.</li>
+              <li>The Desktop version's "Chat with Claude in the plan" feature uses Claude Code that you installed on your own Mac and your own Anthropic account. Anthropic's terms apply to your use of this feature, and any fees and limits follow your agreement with Anthropic. We do not guarantee the accuracy or completeness of Claude's responses or of the changes Claude makes to your Plan tasks.</li>
+              <li>The Desktop version's "Phone watch" feature is a trial feature and communicates with devices on the same network over an unencrypted connection. You shall use this feature only on a trusted network. We are not liable for damage arising from the use of this feature, except in cases of our willful misconduct or gross negligence. We may change or discontinue this feature.</li>
+              <li>The Desktop version's "Also add planned blocks to Google Calendar" and "Also add tracked records to Google Calendar" features write, update and delete events in the Google Calendar you choose. Who can see those events follows that calendar's sharing settings. We are not liable for events written, updated or deleted by these features, except in cases of our willful misconduct or gross negligence.</li>
+              <li>When you move a Google Calendar event on the Desktop version's Planner timeline, the event's time also changes on the calendars of its other guests. Update emails are sent to guests by Google only if you choose to send them. We are not liable for these changes, except in cases of our willful misconduct or gross negligence.</li>
+              <li>If several people use one Mac, you shall create a separate macOS user for each person. If several accounts are used within the same macOS user, on-device data can be read by each other. We are not liable for damage arising from this, except in cases of our willful misconduct or gross negligence.</li>
             </ol>
           </section>
 
@@ -210,6 +228,7 @@ export default function TermsEnPage() {
                 The Company shall not be liable for any outcome resulting from decisions or actions taken
                 by the User based on information obtained through the Service.
               </li>
+              <li>The accuracy and speed of the Desktop version's analysis vary with your device's performance, free memory and the selected AI model. We do not guarantee the accuracy of the results. We are not responsible if the feature is unavailable due to defects in or changes to the AI runtime built into the Desktop version (llama.cpp) or third-party software you have installed, such as Ollama.</li>
             </ol>
           </section>
 
