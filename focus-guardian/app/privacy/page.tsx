@@ -95,6 +95,18 @@ export default function PrivacyPage() {
             </div>
 
             <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
+              1-1-2. ログインの方法（Google・Apple）
+            </h3>
+            <p>本サービスには、Google アカウント、または Apple ID（「Apple でサインイン」）でログインできます。</p>
+            <ul className="mt-3 list-disc list-inside space-y-1">
+              <li><strong>Google でログインした場合：</strong> Google から、メールアドレス・お名前・プロフィールの画像と、Google のアカウントの識別子を受け取ります。</li>
+              <li><strong>Apple でサインインした場合：</strong> Apple から、メールアドレスと、Apple のアカウントの識別子を受け取ります。初めてサインインするときに、Apple の画面でお名前を共有することを選んだ場合は、お名前も受け取ります（アカウントの情報として保存し、表示には使いません）。Apple の「メールを非公開」を選んだ場合、当社が受け取るのは Apple が作る転送用のメールアドレスで、実際のメールアドレスは受け取りません。</li>
+              <li><strong>方法の結び付け：</strong> デスクトップ版の設定で、いまのアカウントに、もう一方のログインの方法（Google または Apple）を結び付けることができます。結び付けると、どちらでログインしても同じアカウント（同じ作業ログ・設定）になります。結び付けは、ユーザーが操作した場合だけ行います。</li>
+              <li>Apple でサインインした場合も、Google カレンダーの連携は、別に Google アカウントでつなぐことで使えます（「1-2」）。</li>
+            </ul>
+            <p className="mt-3">これらの情報は、ログインとアカウントの識別だけに使います。</p>
+
+            <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
               1-2. Google カレンダーデータ（カレンダー連携時）
             </h3>
             <p>
@@ -309,12 +321,13 @@ export default function PrivacyPage() {
               <li>iPhone・iPad の「ショートカット」アプリ、または FlowNudge の iPhone・iPad 用アプリから、同じ Wi‑Fi にある Mac のデスクトップ版へ、決めたアプリを開いた・閉じたこと（端末の名前・アプリの名前・時刻）、アプリの使用の制限の出来事（制限したアプリを開こうとしたこと・制限を一時的に解除したこと、その長さと、ユーザーが入力した理由）、その日に使った時間を送ります。</li>
               <li>Mac のデスクトップ版から iPhone・iPad へ、計測中かどうか・計測中の作業の名前・今日の「計画」の時間割り（作業名と時刻）を返します。</li>
               <li>「iPhone から計測を操作する」を別にオンにした場合だけ（初期設定ではオフ）、iPhone・iPad から計測の開始・停止と、今日の記録の修正ができます。</li>
-              <li>これらの通信は当社のサーバーを通りません。受け取った記録は、お使いの Mac の中に、ログインしているユーザーごとに 14 日間保存します。</li>
-              <li><strong>この通信は暗号化されません。</strong> 合言葉が一致しない知らせは受け付けませんが、同じ Wi‑Fi にいる第三者に、合言葉や、やりとりの内容（作業の名前など）が見られる可能性があります。自宅など信頼できる Wi‑Fi でだけお使いください。院内・会社の共用の Wi‑Fi や、公共の Wi‑Fi では使わないでください。</li>
+              <li><strong>iPhone・iPad 用アプリとの通信（中継）：</strong> FlowNudge の iPhone・iPad 用アプリと Mac のデスクトップ版は、当社のサーバー（Supabase）を中継して、上記の情報をやりとりします。中継に置く内容は、<strong>お使いの Mac と iPhone・iPad だけが持つ鍵で暗号化</strong>します。鍵は、Mac の画面に出る QR コードを iPhone・iPad で読み取ったときだけ受け渡され、当社のサーバーには送りません。<strong>当社は、中継に置かれた内容（作業の名前・計画・アプリの名前・理由など）を読むことができません。</strong></li>
+              <li><strong>当社が知ることのできる情報：</strong> 中継のために、当社のサーバーには、ユーザーのアカウント、つないだ端末ごとの番号、やりとりの種類（出来事・使用時間・計測の操作・Mac の様子・返事）、送った時刻、暗号化した内容の大きさが記録されます。Mac のデスクトップ版は、動いている間、iPhone・iPad に様子を知らせるために、おおむね 5 分ごとに暗号化した様子を書き直します。このため、当社は、Mac のデスクトップ版が動いている時間帯を知ることができます。これらは、中継の提供と障害の調査のためだけに使います。</li>
+              <li><strong>保存の期間：</strong> 中継に置いた内容は、相手の端末が受け取ったとき、または新しい内容に書き直したときに消し、受け取られなくても最長 7 日で自動で消します（Mac の様子は、Mac が動いている間おおむね 5 分ごとに書き直し、Mac を使わなくなってから最長 7 日で消します。計測の操作とその返事は、受け取られなくても 1 時間ほどで消します）。つないだ端末の記録（番号）は、つなぎを外したとき、またはアカウントを削除したときに消します。</li>
+              <li>同じ Wi‑Fi の中で直接つなぐ方法（試し）は、【要確認: 中継の入った版で閉じる／残す。決めて書く】。</li>
               <li>受け口は、この機能をオンにしたユーザーがデスクトップ版にログインしている間だけ開きます。同じ Mac で別のユーザーがログインした場合は、この機能をオフにし、合言葉を作り直します。</li>
               <li><strong>作業ログに記録されるもの：</strong> 「計測中に開いたら作業ログに載せる」（この機能の中の設定。初期設定ではオン）が有効な場合、Mac で計測している間に iPhone・iPad で起きた上記の出来事を、作業ログに記録します。作業ログには、端末の名前（「〇〇の iPhone」など、お名前を含むことがあります）、アプリや対象の名前、ユーザーが入力した理由（60 文字まで）が入ります。作業ログの保存先が「サーバーに保存」の場合は、これらも当社のサーバーに保存されます。</li>
             </ul>
-            <p className="mt-3">当社は、この機能を、暗号化した通信（中身を当社も読めない形）に置き換える予定です。置き換えたときは、本ポリシーを改定してお知らせします。</p>
 
             <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
               1-9. 医療機関など、個人情報を扱う職場でお使いの場合
@@ -357,6 +370,29 @@ export default function PrivacyPage() {
             <p className="mt-3">これらは、お使いの Mac のバックアップ（Time Machine など）にも含まれます（AI モデルは除きます）。</p>
             <p className="mt-3"><strong>消し方：</strong> アプリを削除しても、これらは残ります。アプリの設定の「この Mac の記録を消す」でも、端末内の記録（タイムライン・この Mac に保存した作業ログ・日報・計画・タイマー・スマホの見守りの記録・診断ログ）をまとめて消せます（設定と AI モデルは残ります。当社のサーバーにある記録と、Google カレンダーに書き込んだ予定は消えません）。すべて消すには、先にアプリでログアウトしてから、Finder で次の 3 つのフォルダを削除してください：<code className="bg-gray-100 px-1 rounded text-sm">~/Library/Application Support/com.flownudge.desktop</code>・<code className="bg-gray-100 px-1 rounded text-sm">~/Library/Caches/com.flownudge.desktop</code>・<code className="bg-gray-100 px-1 rounded text-sm">~/Library/WebKit/com.flownudge.desktop</code>。手順はインストールの案内の「アンインストール」に記載しています。バックアップに残った分は、バックアップの設定に従って消えます。</p>
             <p className="mt-3"><strong>1 台の Mac を複数の人で使う場合：</strong> macOS のユーザーを人ごとに分けてください。デスクトップ版は、1 つの macOS ユーザーを 1 人で使う前提で作っています。同じ macOS ユーザーのまま別のアカウントでログインした場合は、前のアカウントの端末内の記録をこの Mac から消すかをお尋ねします（消さずに続けることはできません）。また、同じ macOS ユーザーの中では、アプリの画面に表示しなくても、端末内の記録はファイルとして互いに読めます（端末内のデータベースは暗号化していません）。</p>
+
+            <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
+              1-13. iPhone・iPad 用アプリ
+            </h3>
+            <p>FlowNudge の iPhone・iPad 用アプリ（以下「iPhone 版」）は、次のように情報を扱います。</p>
+            <ul className="mt-3 list-disc list-inside space-y-1">
+              <li>
+                <strong>端末の中に置くもの：</strong> iPhone 版は、次の情報を、お使いの iPhone・iPad の中だけに置きます。
+                <ul className="mt-1 ml-5 list-disc space-y-1">
+                  <li>使用の制限の設定（制限する対象・ブロックの決まり）：ユーザーが消すまで</li>
+                  <li>上限を決めた対象の、使った時間の記録（5 分刻み）：14 日</li>
+                  <li>振り返りの記録（日ごとの、集中した時間とブロックの時間・回数、制限したアプリを開こうとした回数、許可・解除した回数）：62 日</li>
+                  <li>Mac に送る前の出来事（制限したアプリを開こうとしたこと・一時的な許可とその長さ・ユーザーが入力した理由・時刻）：Mac に届いたら消します。届かないままのものは 14 日で消します</li>
+                  <li>その日だけの印（「あと 5 分」「今日は解除」など）：日が変わると使いません</li>
+                </ul>
+                <p className="mt-2">これらは iPhone・iPad のバックアップ（iCloud またはコンピュータ）に含まれます。iPhone 版を削除すると、これらも削除されます。</p>
+                <p className="mt-2">Mac のデスクトップ版とつなぐための鍵は、iPhone・iPad のキーチェーンに「この端末だけ」の設定で置きます。バックアップから別の端末へは移りません。iOS の仕組みにより、iPhone 版を削除しても、鍵が端末のキーチェーンに残ることがあります（同じ端末に入れ直すと使われます）。</p>
+              </li>
+              <li><strong>アプリの名前：</strong> 使用の制限で選んだアプリやウェブサイトは、iOS（スクリーンタイムの仕組み）が、中身の分からない符号として iPhone 版に渡します。iPhone 版は、選んだアプリの名前を知ることができません。iPhone 版の画面には iOS が本物のアプリの名前とアイコンを表示しますが、iPhone 版はそれを読み取れません。記録や知らせに出る名前は、ユーザーが対象（アプリの上限）やブロックに付けた名前です。</li>
+              <li><strong>使用時間：</strong> iPhone 全体のスクリーンタイムの使用時間（アプリごとの数字）は、iOS が表示するもので、iPhone 版はその数字を読み取ることができず、端末の外に送りません。iPhone 版が分かるのは、ユーザーが上限を決めた対象について、5 分刻みのおおよその使った時間だけです（この時間は、つないだ Mac に送ります。「1-8」）。</li>
+              <li><strong>スクリーンタイムの仕組みで得た情報：</strong> iPhone 版がスクリーンタイムの仕組み（Family Controls など）を通して得た情報（制限したアプリを開こうとしたこと・一時的な許可とその長さ・ユーザーが入力した理由 など）は、広告に使わず、第三者に提供しません。この情報は、お使いの iPhone・iPad と、ユーザーがつないだ Mac の中で扱い、当社が読める形では当社のサーバーに置きません。Mac との中継では、当社が読めない形に暗号化します（「1-8」）。Mac のデスクトップ版で作業ログの保存先を「サーバーに保存」にしている場合、この情報から作った作業ログの行は、ユーザーの端末だけが持つ鍵で暗号化してから当社のサーバーに置きます。当社は内容を読めません（当社に見えるのは、持ち主・時刻・大きさだけです）。同じアカウントでつないだほかの Mac でも表示できますが、Web 版には表示されず、作業ログの自動のまとめにも入れません。iPhone・iPad とすべての Mac で鍵をなくすと、この行は当社を含めてだれも読めなくなり、当社も元に戻せません。置いておく期間は62 日です。</li>
+              <li><strong>iPhone 版から当社に送るもの：</strong> ログインのための情報（「1-1」「1-1-2」）、iPhone 版から依頼したアカウントの削除の依頼（「6」）、Mac との中継の暗号化した内容と、その種類・時刻・大きさ（「1-8」）です。通信には、アプリの名前・ビルドの番号・iOS の版（User-Agent）と、端末の言語の設定（Accept-Language）が付きます。iPhone 版には、クラッシュの報告・利用の解析・広告のための外部のプログラムは入っていません（ユーザーが iOS の設定で同意した場合に、Apple が集めるクラッシュの報告が当社に届くことがあります）。</li>
+            </ul>
           </section>
 
           {/* 2. 収集しない情報 */}
@@ -425,7 +461,7 @@ export default function PrivacyPage() {
                       <tr>
                         <td className="border border-gray-200 px-4 py-2">Supabase, Inc.</td>
                         <td className="border border-gray-200 px-4 py-2">アメリカ合衆国</td>
-                        <td className="border border-gray-200 px-4 py-2">認証とデータベース（アカウント・作業ログ・ユーザー設定〈暗号化した Toggl Track の API トークンを含む〉・利用状況の集計・アンケートの回答）</td>
+                        <td className="border border-gray-200 px-4 py-2">認証とデータベース（アカウント・作業ログ・ユーザー設定〈暗号化した Toggl Track の API トークンを含む〉・利用状況の集計・アンケートの回答）、iPhone・iPad 用アプリとの中継（暗号化した内容）</td>
                         <td className="border border-gray-200 px-4 py-2">日本（東京）</td>
                       </tr>
                       <tr className="bg-gray-50">
@@ -453,6 +489,7 @@ export default function PrivacyPage() {
                   <li>Hugging Face（Hugging Face, Inc.）：デスクトップ版の AI モデルの取得のときだけ。画面の情報は送りません（「1-10」）</li>
                   <li>GitHub（GitHub, Inc.。アメリカ合衆国）：デスクトップ版の新しい版の確認のときだけ。版の番号を読むだけで、記録・設定・アカウントの情報は送りません（「1-10」）</li>
                   <li>Slack：週次レポートの Slack 配信を有効にした場合だけ（ユーザーが登録した Incoming Webhook へ）</li>
+                  <li>Apple（Apple Inc.。アメリカ合衆国）：「Apple でサインイン」でログインした場合（「1-1-2」）</li>
                 </ul>
                 週次レポートの Slack 配信を有効にした場合は、ユーザー自身が登録した Slack ワークスペースの Incoming Webhook へ本文を送信します。
                 画面の画像や画面解析に使うデータ（スクリーンショット・画面に表示されていた内容）は、いずれの事業者にも送信しません（週次レポートの本文に載る集計値と主な脱線先の活動名は、1-4 に記載のとおりです）。
@@ -571,6 +608,26 @@ export default function PrivacyPage() {
                     <td className="border border-gray-200 px-4 py-2">アプリには保存しない（画面を閉じると消える）</td>
                     <td className="border border-gray-200 px-4 py-2">Claude Code・Anthropic 側の保存は、ユーザーの Claude Code の設定と Anthropic のポリシーに従う</td>
                   </tr>
+                  <tr className="bg-gray-50">
+                    <td className="border border-gray-200 px-4 py-2">iPhone・iPad との中継に置いた内容（暗号化）</td>
+                    <td className="border border-gray-200 px-4 py-2">相手の端末が受け取るか、新しい内容に書き直すまで。最長 7 日</td>
+                    <td className="border border-gray-200 px-4 py-2">受け取り時・書き直し時・期間経過時に自動削除。つなぎを外したとき・アカウント削除時</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-200 px-4 py-2">つないだ端末の記録（端末ごとの番号）</td>
+                    <td className="border border-gray-200 px-4 py-2">つなぎを外すまで</td>
+                    <td className="border border-gray-200 px-4 py-2">つなぎを外したとき・アカウント削除時</td>
+                  </tr>
+                  <tr className="bg-gray-50">
+                    <td className="border border-gray-200 px-4 py-2">中継の鍵（デスクトップ版はお使いの Mac のキーチェーン、iPhone・iPad 用アプリは端末の中）</td>
+                    <td className="border border-gray-200 px-4 py-2">つなぎを外すまで</td>
+                    <td className="border border-gray-200 px-4 py-2">つなぎを外したとき。デスクトップ版で「この Mac の記録を消す」を行ったとき（ほかのユーザーの分）</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-200 px-4 py-2">削除の依頼の記録（依頼した日時・依頼したアプリ・「Apple でサインイン」の連携を取り消した日時）</td>
+                    <td className="border border-gray-200 px-4 py-2">削除が済むまで</td>
+                    <td className="border border-gray-200 px-4 py-2">アカウント削除時</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -600,13 +657,18 @@ export default function PrivacyPage() {
               <li><strong>デスクトップ版の端末内データの削除：</strong> タイムラインは、期間を過ぎると自動で削除されます。タイマーの作業記録は、アプリから 1 件ずつ削除できます。端末内の記録（タイムライン・この Mac に保存した作業ログ・日報・計画の作業・タイマーの記録など）は、設定の「この Mac の記録を消す」でまとめて削除できます。端末内のすべてのデータ（タイムライン・タイマーの記録・日報）は、Finder で <code className="bg-gray-100 px-1 rounded text-sm">~/Library/Application Support/com.flownudge.desktop</code> フォルダを削除すると消えます。ログアウトすると、キーチェーンに保存したログイン情報とトークンを削除します。アカウントに保存された作業ログ（クラウド側）の削除は、Web 版の画面から行えます（個別削除・全件削除）。</li>
               <li><strong>デスクトップ版の権限の取り消し：</strong> macOS の「システム設定」＞「プライバシーとセキュリティ」から、画面収録・アクセシビリティ・オートメーションの許可をいつでも取り消せます。取り消した場合、該当する機能は動作しません。</li>
               <li>
-                <strong>アカウントとデータの削除：</strong> アカウントの削除を希望する場合は、ログインに使っているメールアドレスから、下記のお問い合わせ先へ「アカウントの削除を希望」とご連絡ください。ご本人の確認のため、ログインに使っているメールアドレスに確認のメールをお送りしますので、ご返信ください。確認ができてから30 日以内に、次のデータを削除し、完了をメールでお知らせします。手数料はかかりません。
+                <strong>アカウントとデータの削除：</strong> iPhone・iPad 用アプリをお使いの場合は、アプリの設定の「アカウントを削除する」から削除を依頼できます。ログインしたご本人からの依頼のため、確認のメールはお送りしません。依頼を受けてから 30 日以内に下記のデータを削除し、完了をログインに使っているメールアドレスにお知らせします。依頼のあと、iPhone・iPad 用アプリは自動でログアウトします。デスクトップ版と Web 版では、ご自身でログアウトしてください。依頼を取り下げたい場合は、下記のお問い合わせ先へご連絡ください。
+                <p className="mt-2">デスクトップ版・Web 版から削除を希望する場合は、ログインに使っているメールアドレスから、下記のお問い合わせ先へ「アカウントの削除を希望」とご連絡ください。ご本人の確認のため、ログインに使っているメールアドレスに確認のメールをお送りしますので、ご返信ください。確認ができてから30 日以内に、次のデータを削除し、完了をメールでお知らせします。手数料はかかりません。</p>
                 <ul className="mt-1 ml-5 list-disc space-y-1">
                   <li>アカウント（ログインの情報）</li>
                   <li>当社のサーバーに保存した作業ログ・まとめレポート</li>
                   <li>ユーザー設定（判定のルール・作業の種類・暗号化した Toggl Track の API トークン・週次レポートの設定を含みます）</li>
                   <li>利用状況の集計とアンケートの回答</li>
+                  <li>iPhone・iPad との中継に置いた内容と、つないだ端末の記録</li>
+                  <li>削除の依頼の記録</li>
+                  <li>「Apple でサインイン」の連携（Apple でサインインしていた場合、iPhone・iPad 用アプリから依頼したときは、依頼のときに、Apple に本サービスとの連携の取り消しを求めます。取り消せなかった場合と、デスクトップ版・Web 版から依頼した場合は、完了のお知らせで、ご自身で解除する方法をご案内します）</li>
                 </ul>
+                <p className="mt-2">「Apple でサインイン」の連携は、ユーザーご自身でも、iPhone の「設定」の Apple アカウントの「Apple でサインイン」から解除できます。</p>
                 <p className="mt-2">お使いの Mac の中のデータは、当社では削除できません。「1-12」の手順で削除してください。削除の前に、デスクトップ版と Web 版でログアウトしてください。Google アカウントの連携は、Google アカウントのアクセス許可管理ページから解除できます。</p>
               </li>
               <li>
@@ -745,6 +807,16 @@ export default function PrivacyPage() {
                   className="text-blue-600 hover:underline"
                 >
                   GitHub プライバシーステートメント
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.apple.com/legal/privacy/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline"
+                >
+                  Apple
                 </a>
               </li>
             </ul>
