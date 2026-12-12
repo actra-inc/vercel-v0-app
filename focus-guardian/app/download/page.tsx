@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DownloadHero } from "@/components/download-hero"
-import { DOWNLOAD_FONT, FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
+import { DOWNLOAD_FONT, FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_UPDATE_CHECK, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
 
 // アルファの間は検索に出さない（URL は配る相手に伝える。2026-12-10 関口さんの決定）
 export const metadata: Metadata = {
@@ -80,8 +80,24 @@ export default function DownloadPage() {
             <ol className="list-decimal list-inside space-y-1">
               <li>ダウンロードした .dmg をダブルクリックします。</li>
               <li>開いた窓で、FlowNudge のアイコンを「Applications」フォルダへドラッグします。</li>
-              <li>「アプリケーション」フォルダの FlowNudge を開きます。</li>
+              <li>
+                「アプリケーション」フォルダの FlowNudge を開きます。
+                {MAC_NOTARIZED && "「インターネットからダウンロードされたアプリです。開いてもよろしいですか？」と出たら「開く」を押します。"}
+              </li>
             </ol>
+            {/* 公証つきの版に替えたあと: 試し配布の版から入れ替えた人だけ、許可とキーチェーンの確認が 1 回要る（デスクトップ版 docs/install-guide.md の「公証つきの版」） */}
+            {MAC_NOTARIZED && (
+              <div className="mt-4 p-4 bg-[#f6f6f6] border border-[#dcdcdc] rounded-lg text-sm space-y-2">
+                <p className="font-semibold text-[#1c1c1c]">試し配布の版から入れ替えた方へ</p>
+                <p>
+                  この版は、Apple の確認（公証）を受けた版です。試し配布の版から入れ替えたときだけ、次の 2 つが 1 回要ります。次の版からは要りません。
+                </p>
+                <ul className="list-disc list-inside space-y-1">
+                  <li>画面収録・アクセシビリティの許可の出し直し：FlowNudge の設定の「権限」で、外れているものの「許可する」を押し、システム設定で FlowNudge をオンにします。</li>
+                  <li>キーチェーンの確認：Mac のログインのパスワードを入れて「常に許可」を押します。</li>
+                </ul>
+              </div>
+            )}
             {!MAC_NOTARIZED && (
               <div className="mt-4 p-4 bg-[#fffbe0] border border-[#ffd700] rounded-lg text-sm space-y-2">
                 <p className="font-semibold text-[#1c1c1c]">はじめて開くとき（試し配布の版）</p>
@@ -105,7 +121,7 @@ export default function DownloadPage() {
           <section>
             <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">はじめての設定</h2>
             <p>
-              アプリの案内に従って、ログイン、画面収録・アクセシビリティの許可、AI モデルのダウンロードを行います。作業ログの保存先（この Mac
+              アプリの案内に従って、ログイン、画面収録・アクセシビリティ・オートメーション（ブラウザの URL を読むため）の許可、AI モデルのダウンロードを行います。作業ログの保存先（この Mac
               に保存／サーバーに保存）もここで選びます。お仕事で患者さん・お客さまの情報が画面に映る方は「この Mac に保存」をおすすめします。
             </p>
           </section>
@@ -161,7 +177,11 @@ export default function DownloadPage() {
               </li>
               <li>ログインと設定の情報（Google アカウントのメールアドレスなど）</li>
               <li>Google カレンダーへの書き込みをオンにした場合・計画で予定を動かした場合：作業の名前と時刻、動かした予定の時刻を、あなたのカレンダーへ</li>
+              <li>Toggl と連携した場合：作業の名前と計測の時刻を Toggl へ。Toggl の API トークンは、当社のサーバーに保存します</li>
               <li>初回だけ：AI モデルの取得のため、Hugging Face へのファイルの要求（画面の情報は送りません）</li>
+              {MAC_UPDATE_CHECK && (
+                <li>1 日 1 回：新しい版があるかを確かめるため、GitHub へ最新の版の番号の問い合わせ（アカウントや記録の情報は送りません。設定で止められます）</li>
+              )}
             </ul>
             <p className="mt-3 text-sm">
               くわしくは
@@ -187,21 +207,29 @@ export default function DownloadPage() {
             <ul className="mt-3 list-disc list-inside space-y-1 text-sm">
               <li>Mac が重い → 設定の「端末内 AI」で「軽量」にします。使わない間は「解析停止」を押します。</li>
               <li>AI モデルの取得が止まった → もう一度「モデルを取得」を押すと、続きから取ります。</li>
-              <li>許可したのに「未許可」のまま → FlowNudge を終了して、開き直します。</li>
+              <li>
+                許可したのに「未許可」のまま → 設定の「権限」で「許可する」を押し直し、システム設定に出た FlowNudge をオンにします。変わらなければ、FlowNudge
+                を終了して、開き直します。
+              </li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">やめるとき</h2>
-            <p>
-              FlowNudge でログアウトしてから終了し、「アプリケーション」フォルダの FlowNudge をゴミ箱に入れます。Mac
-              の中の記録と AI モデル（数 GB）も消すときは、Finder の「移動」→「フォルダへ移動」で次の 3 つのフォルダを削除します。
-            </p>
+            <ol className="list-decimal list-inside space-y-1">
+              <li>FlowNudge の窓の右上の「ログアウト」を押します（この Mac に置いたログインの情報が消えます）。</li>
+              <li>設定の「一般」の「ログイン時に起動」をオフにします。</li>
+              <li>FlowNudge を終了し、「アプリケーション」フォルダの FlowNudge をゴミ箱に入れます。</li>
+              <li>Mac の中の記録と AI モデル（数 GB）も消すときは、Finder の「移動」→「フォルダへ移動」で次の 3 つのフォルダを削除します。</li>
+            </ol>
             <ul className="mt-2 space-y-1 text-sm">
               <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/Application Support/com.flownudge.desktop</code></li>
               <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/Caches/com.flownudge.desktop</code></li>
               <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
             </ul>
+            <p className="mt-3 text-sm">
+              サーバーにある記録（「サーバーに保存」を選んでいた場合の作業ログ、設定、利用状況の数字）は、この手順では消えません。消したいときは、アプリを消す前に、設定の「不具合・感想を送る」のフォームから、「サーバーの記録を消したい」と、ログインに使ったメールアドレスを書いてお知らせください。
+            </p>
           </section>
 
           <section className="text-sm text-[#686868] space-y-1 border-t border-[#dcdcdc] pt-6">

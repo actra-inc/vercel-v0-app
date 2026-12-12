@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DownloadHero } from "@/components/download-hero"
-import { DOWNLOAD_FONT, FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
+import { DOWNLOAD_FONT, FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_UPDATE_CHECK, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
 
 // Not indexed during the alpha (the URL is shared with the people we invite).
 export const metadata: Metadata = {
@@ -81,8 +81,28 @@ export default function DownloadPageEn() {
             <ol className="list-decimal list-inside space-y-1">
               <li>Double-click the downloaded .dmg.</li>
               <li>In the window that opens, drag the FlowNudge icon to the Applications folder.</li>
-              <li>Open FlowNudge from the Applications folder.</li>
+              <li>
+                Open FlowNudge from the Applications folder.
+                {MAC_NOTARIZED && " If macOS says it is an app downloaded from the Internet and asks whether to open it, press \"Open\"."}
+              </li>
             </ol>
+            {/* After switching to notarized builds: only people who replace a trial build need to re-allow permissions and confirm the Keychain prompt once (docs/install-guide.md in the desktop repository) */}
+            {MAC_NOTARIZED && (
+              <div className="mt-4 p-4 bg-[#f6f6f6] border border-[#dcdcdc] rounded-lg text-sm space-y-2">
+                <p className="font-semibold text-[#1c1c1c]">If you are replacing a trial build</p>
+                <p>
+                  This build is notarized by Apple. Only when you replace a trial build with it, you need to do the following two things once. You
+                  won&apos;t need them for later versions.
+                </p>
+                <ul className="list-disc list-inside space-y-1">
+                  <li>
+                    Allow Screen Recording and Accessibility again: in FlowNudge, open Settings &gt; Permissions, press &quot;Allow&quot; for the
+                    ones that are off, and turn on FlowNudge in System Settings.
+                  </li>
+                  <li>Keychain prompt: enter your Mac login password and press &quot;Always Allow&quot;.</li>
+                </ul>
+              </div>
+            )}
             {!MAC_NOTARIZED && (
               <div className="mt-4 p-4 bg-[#fffbe0] border border-[#ffd700] rounded-lg text-sm space-y-2">
                 <p className="font-semibold text-[#1c1c1c]">Opening it for the first time (trial build)</p>
@@ -106,7 +126,7 @@ export default function DownloadPageEn() {
           <section>
             <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">First-time setup</h2>
             <p>
-              Follow the steps in the app to sign in, allow Screen Recording and Accessibility, and download the AI model. You also choose where
+              Follow the steps in the app to sign in, allow Screen Recording, Accessibility, and Automation (to read browser URLs), and download the AI model. You also choose where
               work logs are kept (on this Mac or on the server). If information about patients or customers appears on your screen at work, we
               recommend &quot;Keep on this Mac&quot;.
             </p>
@@ -167,7 +187,14 @@ export default function DownloadPageEn() {
               </li>
               <li>Sign-in and settings data (such as your Google account email address)</li>
               <li>If you turn on writing to Google Calendar, or move an event on the Plan timeline: task names and times, and the new time of the moved event, to your own calendar</li>
+              <li>If you connect Toggl: task names and timer start and stop times, to Toggl. Your Toggl API token is stored on our server</li>
               <li>First time only: requests for the AI model files to Hugging Face (no screen information)</li>
+              {MAC_UPDATE_CHECK && (
+                <li>
+                  Once a day: a request to GitHub for the latest version number, to check for a new version (no account or record information; you
+                  can turn this off in Settings)
+                </li>
+              )}
             </ul>
             <p className="mt-3 text-sm">
               For details, see the{" "}
@@ -190,19 +217,37 @@ export default function DownloadPageEn() {
                 <p className="text-sm text-[#686868]">The form is coming soon. Please contact the person who invited you.</p>
               )}
             </div>
+            <ul className="mt-3 list-disc list-inside space-y-1 text-sm">
+              <li>Your Mac feels slow → In Settings &gt; On-device AI, choose &quot;Light&quot;. Press &quot;Stop analysis&quot; while you are not using it.</li>
+              <li>The AI model download stopped → Press &quot;Download model&quot; again; it continues from where it stopped.</li>
+              <li>
+                Still shows &quot;Not allowed&quot; after you allowed it → In Settings &gt; Permissions, press &quot;Allow&quot; again and turn on
+                FlowNudge in System Settings. If nothing changes, quit FlowNudge and open it again.
+              </li>
+            </ul>
           </section>
 
           <section>
             <h2 className="text-xl font-semibold text-[#1c1c1c] mb-3">Uninstall</h2>
-            <p>
-              Sign out in FlowNudge, quit it, and move FlowNudge from the Applications folder to the Trash. To also delete the records on your Mac
-              and the AI model (several GB), use Finder &gt; Go &gt; Go to Folder and delete these three folders:
-            </p>
+            <ol className="list-decimal list-inside space-y-1">
+              <li>Press &quot;Log out&quot; at the top right of the FlowNudge window (this removes the sign-in data kept on this Mac).</li>
+              <li>In Settings &gt; General, turn off &quot;Launch at login&quot;.</li>
+              <li>Quit FlowNudge and move FlowNudge from the Applications folder to the Trash.</li>
+              <li>
+                To also delete the records on your Mac and the AI model (several GB), use Finder &gt; Go &gt; Go to Folder and delete these three
+                folders:
+              </li>
+            </ol>
             <ul className="mt-2 space-y-1 text-sm">
               <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/Application Support/com.flownudge.desktop</code></li>
               <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/Caches/com.flownudge.desktop</code></li>
               <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
             </ul>
+            <p className="mt-3 text-sm">
+              Records on the server (work logs if you chose &quot;Keep on the server&quot;, your settings, and usage figures) are not deleted by
+              these steps. To have them deleted, before removing the app, use the &quot;Send feedback or report a problem&quot; form in Settings
+              and tell us that you want your server records deleted, with the email address you signed in with.
+            </p>
           </section>
 
           <section className="text-sm text-[#686868] space-y-1 border-t border-[#dcdcdc] pt-6">
