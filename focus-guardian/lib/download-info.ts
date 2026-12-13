@@ -12,16 +12,16 @@ export const MAC_DOWNLOAD_URL = `${RELEASES_REPO_URL}/releases/latest/download/F
 export const RELEASES_LIST_URL = `${RELEASES_REPO_URL}/releases`
 
 /** いま配っている Mac 版の版 */
-export const MAC_VERSION = "0.2.43"
+export const MAC_VERSION = "0.2.44"
 
 /** 公証つきの版か（false のあいだは、はじめて開くときの手順をページに出す。true にすると、試し配布の版から入れ替えた人への案内に替わる） */
 export const MAC_NOTARIZED = false
 
 /**
  * いま配っている Mac 版に「新しい版があります」の知らせ（1 日 1 回、GitHub から最新の版の番号だけを読む）が入っているか。
- * 0.2.43 には入っていない。入った版を配るときに、MAC_VERSION と一緒に true にする（ページの「送るもの」に 1 行出る）
+ * 0.2.43 には入っていない。0.2.44 から入っている（2026-12-13 に true にした。ページの「送るもの」に 1 行出る）
  */
-export const MAC_UPDATE_CHECK = false
+export const MAC_UPDATE_CHECK = true
 
 /** iPhone・iPad 版のリンク（App Store。配布が始まるまでは null で「準備中」と出す） */
 export const IOS_APP_STORE_URL: string | null = null
