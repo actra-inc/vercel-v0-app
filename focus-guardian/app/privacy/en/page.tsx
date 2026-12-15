@@ -605,7 +605,7 @@ export default function PrivacyEnPage() {
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="border border-gray-200 px-4 py-2">Diagnostic logs and inquiries you send us</td>
-                    <td className="border border-gray-200 px-4 py-2">[TO CONFIRM: X years after the matter is closed]</td>
+                    <td className="border border-gray-200 px-4 py-2">1 year after the matter is closed</td>
                     <td className="border border-gray-200 px-4 py-2">After the period</td>
                   </tr>
                   <tr>
@@ -646,7 +646,7 @@ export default function PrivacyEnPage() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-3">Data on our servers is also included in backups kept in case of failures. Deleted data may remain in backups for [TO CONFIRM: backup retention period], after which it is removed automatically. We do not use backup data to provide the Service.</p>
+            <p className="mt-3">We do not take backups of the data on our servers. Deleted data therefore does not remain in any backup.</p>
           </section>
 
           {/* 6. Your Rights */}
@@ -726,9 +726,9 @@ export default function PrivacyEnPage() {
             <p>To prevent leakage, loss or damage of personal data, we take the following measures.</p>
             <ul className="mt-3 list-disc list-inside space-y-1">
               <li><strong>Basic policy:</strong> We have established this Policy and handle personal data appropriately.</li>
-              <li><strong>Organizational measures:</strong> We have appointed a person responsible for handling personal data [TO CONFIRM: title] and limit who can use the database dashboard. We have set procedures for reporting and responding to incidents such as leaks [TO CONFIRM: write once the procedure exists].</li>
+              <li><strong>Organizational measures:</strong> We have appointed a person responsible for handling personal data (the Representative Director) and limit who can use the database dashboard.</li>
               <li><strong>Human measures:</strong> We inform those who handle personal data of the rules for handling it.</li>
-              <li><strong>Physical measures:</strong> We limit the devices used to access the dashboard and take measures against shoulder surfing and removal [TO CONFIRM: write according to actual practice].</li>
+              <li><strong>Physical measures:</strong> We limit the devices used to access the dashboard, and those devices use screen lock and disk encryption.</li>
               <li><strong>Technical measures:</strong> HTTPS encryption of communications; row-level security in the database (only your own rows can be read and written); encryption of the Toggl Track API token (the key is kept separately from the database); two-step verification for dashboard accounts [TO CONFIRM: confirm it is enabled]; HttpOnly and SameSite attributes on session cookies; and a design that does not send screen images or analysis data off your device.</li>
               <li>Sign-in data and the Google Calendar and Toggl Track integration tokens of the Desktop version are stored in the macOS Keychain (if the Keychain cannot be written, they are kept only in memory until you quit the app, not written to a file). The Toggl Track API token is encrypted on our server and stored in your account</li>
               <li>The Desktop version only connects to an AI runtime on your Mac itself (localhost)</li>
@@ -870,8 +870,8 @@ export default function PrivacyEnPage() {
                 <li>Name of business: Actra Inc.</li>
                 <li>Address: [TO CONFIRM: registered address]</li>
                 <li>Representative: [TO CONFIRM: name of the representative director]</li>
-                <li>Person responsible for personal data: [TO CONFIRM: title (optional)]</li>
-                <li>Contact and complaints: <a href="mailto:claude-admin@actra.co.jp" className="text-blue-600 hover:underline">claude-admin@actra.co.jp</a></li>
+                <li>Person responsible for personal data: Representative Director</li>
+                <li>Contact and complaints: <a href="mailto:support-flownudge@actra.co.jp" className="text-blue-600 hover:underline">support-flownudge@actra.co.jp</a></li>
               </ul>
             </div>
             <p className="mt-3">How to make a request is described in "6. Your Rights".</p>

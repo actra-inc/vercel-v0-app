@@ -590,7 +590,7 @@ export default function PrivacyPage() {
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="border border-gray-200 px-4 py-2">ユーザーから送っていただいた診断ログ・お問い合わせの内容</td>
-                    <td className="border border-gray-200 px-4 py-2">【要確認: 対応が終わってから〇年（竹内さんが決める）】</td>
+                    <td className="border border-gray-200 px-4 py-2">対応が終わってから 1 年</td>
                     <td className="border border-gray-200 px-4 py-2">期間経過時</td>
                   </tr>
                   <tr>
@@ -631,7 +631,7 @@ export default function PrivacyPage() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-3">当社のサーバーのデータは、障害に備えたバックアップにも含まれます。削除したデータも、バックアップには【要確認: バックアップの保存期間。Supabase のプランで確かめて入れる】の間残り、その後に自動で消えます。バックアップのデータを、サービスの提供に使うことはありません。</p>
+            <p className="mt-3">当社は、サーバーのデータのバックアップを取得していません。このため、削除したデータがバックアップに残ることはありません。</p>
           </section>
 
           {/* 6. ユーザーの権利 */}
@@ -704,9 +704,9 @@ export default function PrivacyPage() {
             <p>当社は、個人データの漏えい・滅失・毀損を防ぐため、次の措置を講じています。</p>
             <ul className="mt-3 list-disc list-inside space-y-1">
               <li><strong>基本方針の策定：</strong> 本ポリシーを定め、個人データを適正に取り扱います。</li>
-              <li><strong>組織的な措置：</strong> 個人データの取り扱いの責任者を置き【要確認: 責任者の役職を入れる】、データベースの管理画面を使える者を限っています。漏えいなどの事態が起きた場合の連絡と対応の手順を定めています【要確認: 手順を作ってから書く】。</li>
+              <li><strong>組織的な措置：</strong> 個人データの取り扱いの責任者（代表取締役）を置き、データベースの管理画面を使える者を限っています。</li>
               <li><strong>人的な措置：</strong> 個人データを取り扱う者に、取り扱いの決まりを周知しています。</li>
-              <li><strong>物理的な措置：</strong> 管理画面を使う端末を限り、のぞき見や持ち出しを防ぐ措置を講じています【要確認: 実態に合わせて書く】。</li>
+              <li><strong>物理的な措置：</strong> 管理画面を使う端末を限り、画面のロックとディスクの暗号化をしています。</li>
               <li><strong>技術的な措置：</strong> 通信の HTTPS による暗号化、データベースの行レベルセキュリティ（ユーザー本人の行だけを読み書きできる設定）、Toggl Track の API トークンの暗号化（鍵はデータベースと別の場所に置きます）、管理画面のアカウントの二段階認証【要確認: 有効にしているか確かめる】、セッション Cookie の HttpOnly・SameSite 属性、画面の画像・解析用データを端末の外へ送信しない設計。</li>
               <li>デスクトップ版のログイン情報と Google カレンダー・Toggl Track の連携用トークンを、macOS のキーチェーンに保存（キーチェーンに保存できないときは、ファイルに書かず、アプリを終了するまでメモリにだけ置きます）。Toggl Track の API トークンは、当社のサーバーで暗号化してアカウントに保存</li>
               <li>デスクトップ版の AI 実行環境の接続先を、お使いの Mac 自身（localhost）に限定</li>
@@ -841,8 +841,8 @@ export default function PrivacyPage() {
                 <li>事業者の名称：株式会社Actra</li>
                 <li>住所：【要確認: 登記どおりの住所】</li>
                 <li>代表者：【要確認: 代表取締役の氏名】</li>
-                <li>個人データの取り扱いの責任者：【要確認: 役職（任意）】</li>
-                <li>お問い合わせ・苦情の窓口：<a href="mailto:claude-admin@actra.co.jp" className="text-blue-600 hover:underline">claude-admin@actra.co.jp</a></li>
+                <li>個人データの取り扱いの責任者：代表取締役</li>
+                <li>お問い合わせ・苦情の窓口：<a href="mailto:support-flownudge@actra.co.jp" className="text-blue-600 hover:underline">support-flownudge@actra.co.jp</a></li>
               </ul>
             </div>
             <p className="mt-3">ご請求の方法は「6. ユーザーの権利」のとおりです。</p>

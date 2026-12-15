@@ -83,7 +83,7 @@ export default function TermsEnPage() {
                     description): used to fetch today's schedule for task planning display.
                   </li>
                   <li>Creating, changing and deleting Google Calendar events (only in the Desktop version, when you turn this on in Settings or when you move an event on the Planner timeline yourself): used to write planned tasks and tracked records as events, and to change the time of events you move.</li>
-                  <li>The Desktop version reads the Google calendars you select in Settings (only your primary calendar by default). If you choose Google Calendar as the source of your current task, we read events within the next 8 hours (event title, start and end time, etc.) and use the event in progress as your current task for screen analysis, on your device. If you turn on the "Planner" feature, we also read and show the events in the days or week shown on the planner's timeline (including past days). Events are created, changed or deleted only through features you turn on in Settings (adding planned blocks or tracked records to Google Calendar; off by default) and when you move an event on the planner timeline yourself (Article 6-2, [TO CONFIRM: items 7 and 8; items 9 and 10 in the consolidated Article 6-2 of the 12-09 draft]).</li>
+                  <li>The Desktop version reads the Google calendars you select in Settings (only your primary calendar by default). If you choose Google Calendar as the source of your current task, we read events within the next 8 hours (event title, start and end time, etc.) and use the event in progress as your current task for screen analysis, on your device. If you turn on the "Planner" feature, we also read and show the events in the days or week shown on the planner's timeline (including past days). Events are created, changed or deleted only through features you turn on in Settings (adding planned blocks or tracked records to Google Calendar; off by default) and when you move an event on the planner timeline yourself (Article 6-2, items 9 and 10).</li>
                 </ul>
               </li>
               <li>
@@ -277,10 +277,10 @@ export default function TermsEnPage() {
               <p className="mt-1">
                 Email:{" "}
                 <a
-                  href="mailto:claude-admin@actra.co.jp"
+                  href="mailto:support-flownudge@actra.co.jp"
                   className="text-blue-600 hover:underline"
                 >
-                  claude-admin@actra.co.jp
+                  support-flownudge@actra.co.jp
                 </a>
               </p>
             </div>
