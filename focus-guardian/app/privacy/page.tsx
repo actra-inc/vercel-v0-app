@@ -200,7 +200,7 @@ export default function PrivacyPage() {
               （Chrome の仕様上、内蔵モデルの利用時にデータが Google や第三者へ送られることはありません）。画像はどこにも保存されず、作業ログ一覧の表示用にブラウザのメモリ上で一時的に保持されるだけで、ページを閉じると消えます。
               当社が保存するのは、解析結果のテキスト（活動名・分類・作業種類・判定の確からしさ・集中度スコア・使用アプリ名・短い要約（日本語表示で40文字程度、英語表示で80文字程度））のみで、
               作業ログとしてユーザーのアカウント（Supabase）に保存されます。まとめレポート・日報の生成も、保存済みの作業ログを素材として端末内で行い、生成された文章は作業ログと同じ場所に保存されます。
-              週次レポートの配信（任意。ユーザーが設定でオンにした場合のみ）では、当社のサーバーが作業ログから集計した内容（合計作業時間・平均集中度・生産的ログの割合・脱線回数・主な脱線先の活動名（上位3件）・作業種類ごとの時間）を本文に載せ、ユーザーの登録メールアドレス宛のメール（Resend 経由）、またはユーザーが登録した Slack の Incoming Webhook へ送信します。画像や作業ログの要約文は載せません。
+              週次レポートの配信（任意。ユーザーが設定でオンにした場合のみ）では、当社のサーバーが作業ログから集計した内容（合計作業時間・平均集中度・生産的ログの割合・脱線回数・主な脱線先の活動名（上位3件）・作業種類ごとの時間）を本文に載せ、ユーザーが登録した Slack の Incoming Webhook へ送信します（メールでの配信は、現在提供していません）。画像や作業ログの要約文は載せません。
             </p>
 
             <p className="mt-3"><strong>作業ログの説明文について：</strong> 作業ログの活動名・要約は、AI が画面を読んで書く短い説明文です。このため、画面に表示されていた人の名前や、文書・メールの題名などが含まれることがあります（長さは、日本語表示で 40 文字程度・英語表示で 80 文字程度までです）。デスクトップ版では、作業ログの保存先を「この Mac に保存（端末保存）」にすると、作業ログを当社のサーバーに送らず、お使いの Mac の中にだけ保存します（「1-6」）。お仕事で他の方の個人情報を画面に表示する方は、端末保存をおすすめします（「1-9」）。保存先を選ぶ前から本サービスをお使いの方は、選ぶまで「サーバーに保存」として動作します。</p>
@@ -470,16 +470,10 @@ export default function PrivacyPage() {
                         <td className="border border-gray-200 px-4 py-2">Web 版のホスティング、Toggl Track の API トークンの暗号化と復号、週次レポートの作成、アクセス解析（Vercel Web Analytics）</td>
                         <td className="border border-gray-200 px-4 py-2">アメリカ合衆国（ワシントン D.C.）</td>
                       </tr>
-                      <tr>
-                        <td className="border border-gray-200 px-4 py-2">Resend, Inc.</td>
-                        <td className="border border-gray-200 px-4 py-2">アメリカ合衆国</td>
-                        <td className="border border-gray-200 px-4 py-2">週次レポートのメール配信（配信を有効にした場合のみ。宛先のメールアドレスと週次レポートの本文を渡します）</td>
-                        <td className="border border-gray-200 px-4 py-2">【要確認: 確かめて入れる】</td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-3">アメリカ合衆国の個人情報の保護に関する制度の概要は、【要確認: 専門家と確かめて書く。個人情報保護委員会が公表している外国の制度の資料を参照】のとおりです。当社は、これらの事業者と【要確認: データの取り扱いに関する取り決め（DPA）を結んでいるか確かめて書く】、事業者が講じている安全管理の措置を確かめたうえで利用しています。</p>
+                <p className="mt-3">アメリカ合衆国の個人情報の保護に関する制度の概要は、個人情報保護委員会が公表している<a href="https://www.ppc.go.jp/enforcement/infoprovision/laws/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">「諸外国・地域の法制度」</a>をご覧ください。当社は、これらの事業者に、各事業者の定めるデータ処理の規約に基づき取り扱いを委託しており、事業者が講じている安全管理の措置を確かめたうえで利用しています。</p>
                 <p className="mt-3"><strong>ユーザーが自分で連携する外部サービス：</strong> 次のサービスは、当社の委託先ではなく、ユーザーが自分で設定して連携するサービスです。連携した場合、各サービスに必要な情報が、そのサービスの提供元に届き、提供元のポリシーに従って取り扱われます。</p>
                 <ul className="mt-1 ml-5 list-disc space-y-1">
                   <li>Google（Google LLC。アメリカ合衆国）：ログイン、Google カレンダーの読み取りと、ユーザーがオンにした場合の書き込み（「1-2」）</li>
@@ -707,7 +701,7 @@ export default function PrivacyPage() {
               <li><strong>組織的な措置：</strong> 個人データの取り扱いの責任者（代表取締役）を置き、データベースの管理画面を使える者を限っています。</li>
               <li><strong>人的な措置：</strong> 個人データを取り扱う者に、取り扱いの決まりを周知しています。</li>
               <li><strong>物理的な措置：</strong> 管理画面を使う端末を限り、画面のロックとディスクの暗号化をしています。</li>
-              <li><strong>技術的な措置：</strong> 通信の HTTPS による暗号化、データベースの行レベルセキュリティ（ユーザー本人の行だけを読み書きできる設定）、Toggl Track の API トークンの暗号化（鍵はデータベースと別の場所に置きます）、管理画面のアカウントの二段階認証【要確認: 有効にしているか確かめる】、セッション Cookie の HttpOnly・SameSite 属性、画面の画像・解析用データを端末の外へ送信しない設計。</li>
+              <li><strong>技術的な措置：</strong> 通信の HTTPS による暗号化、データベースの行レベルセキュリティ（ユーザー本人の行だけを読み書きできる設定）、Toggl Track の API トークンの暗号化（鍵はデータベースと別の場所に置きます）、セッション Cookie の HttpOnly・SameSite 属性、画面の画像・解析用データを端末の外へ送信しない設計。</li>
               <li>デスクトップ版のログイン情報と Google カレンダー・Toggl Track の連携用トークンを、macOS のキーチェーンに保存（キーチェーンに保存できないときは、ファイルに書かず、アプリを終了するまでメモリにだけ置きます）。Toggl Track の API トークンは、当社のサーバーで暗号化してアカウントに保存</li>
               <li>デスクトップ版の AI 実行環境の接続先を、お使いの Mac 自身（localhost）に限定</li>
               <li>デスクトップ版は自動更新・クラッシュレポートの送信を行わない（更新は、ユーザーが新しい版をダウンロードして行います）。利用状況の集計値の送信は、設定で止められます</li>
@@ -791,16 +785,6 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <a
-                  href="https://resend.com/legal/privacy-policy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
-                >
-                  Resend プライバシーポリシー
-                </a>
-              </li>
-              <li>
-                <a
                   href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -839,8 +823,8 @@ export default function PrivacyPage() {
             <div className="mt-3 p-4 bg-gray-50 rounded-lg text-sm">
               <ul className="list-disc list-inside space-y-1">
                 <li>事業者の名称：株式会社Actra</li>
-                <li>住所：【要確認: 登記どおりの住所】</li>
-                <li>代表者：【要確認: 代表取締役の氏名】</li>
+                <li>住所：福岡県福岡市中央区大名2丁目6番11号 Fukuoka Growth Next</li>
+                <li>代表者：代表取締役 竹内啓人</li>
                 <li>個人データの取り扱いの責任者：代表取締役</li>
                 <li>お問い合わせ・苦情の窓口：<a href="mailto:support-flownudge@actra.co.jp" className="text-blue-600 hover:underline">support-flownudge@actra.co.jp</a></li>
               </ul>
