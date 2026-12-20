@@ -40,7 +40,7 @@ export default function TermsEnPage() {
               <li>Fetching and displaying tracked time via Toggl Track integration</li>
               <li>Detecting off-task behavior through on-device screen analysis (browser built-in AI) and sending notifications</li>
               <li>Recording and managing work logs</li>
-              <li>Optional weekly report delivery summarizing your work logs (email or Slack)</li>
+              <li>Optional weekly report delivery summarizing your work logs (Slack; delivery by email is not currently offered)</li>
               <li>On-device screen analysis (by an AI running on your device) and on-device recording of time spent per app and site, through the macOS desktop application (the "Desktop version")</li>
             </ul>
           </section>

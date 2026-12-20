@@ -198,8 +198,8 @@ export default function PrivacyEnPage() {
               your stored work logs, and the generated text is stored alongside your work logs. If you turn on the
               optional weekly report, our server compiles a summary from your work logs (total work time, average
               focus, share of productive logs, number of distractions, the activity names of your top three
-              distractions, and time by work type) and sends it to your registered email address (via Resend) or
-              to the Slack Incoming Webhook you registered. It never includes images or the summary text of your
+              distractions, and time by work type) and sends it to the Slack Incoming Webhook you registered
+              (delivery by email is not currently offered). It never includes images or the summary text of your
               work logs.
             </p>
 
@@ -447,16 +447,10 @@ export default function PrivacyEnPage() {
                         <td className="border border-gray-200 px-4 py-2">Hosting of the Web version, encryption and decryption of the Toggl Track API token, compiling weekly reports, and analytics (Vercel Web Analytics)</td>
                         <td className="border border-gray-200 px-4 py-2">United States (Washington, D.C.)</td>
                       </tr>
-                      <tr>
-                        <td className="border border-gray-200 px-4 py-2">Resend, Inc.</td>
-                        <td className="border border-gray-200 px-4 py-2">United States</td>
-                        <td className="border border-gray-200 px-4 py-2">Sending weekly report emails (only if enabled; we pass the recipient's email address and the report body)</td>
-                        <td className="border border-gray-200 px-4 py-2">[TO CONFIRM: To be checked]</td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-3">An overview of the personal information protection system of the United States is as follows: [TO CONFIRM: to be written with expert advice, referring to the materials on foreign systems published by Japan's Personal Information Protection Commission]. We use these providers after [TO CONFIRM: confirming whether a data processing agreement (DPA) is in place] and checking the security measures they take.</p>
+                <p className="mt-3">For an overview of the personal information protection system of the United States, see <a href="https://www.ppc.go.jp/enforcement/infoprovision/laws/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">the materials on foreign legal systems</a> published by Japan's Personal Information Protection Commission (in Japanese). We entrust handling to these providers under each provider's data processing terms, and use them after checking the security measures they take.</p>
                 <p className="mt-3"><strong>External services you connect yourself:</strong> The following services are not our service providers; they are services you set up and connect yourself. If you connect them, the information each service needs reaches its provider and is handled under that provider's policies.</p>
                 <ul className="mt-1 ml-5 list-disc space-y-1">
                   <li>Google (Google LLC, United States): sign-in, reading Google Calendar and, if you turn it on, writing to it ("1-2")</li>
@@ -667,7 +661,7 @@ export default function PrivacyEnPage() {
               <li><strong>Organizational measures:</strong> We have appointed a person responsible for handling personal data (the Representative Director) and limit who can use the database dashboard.</li>
               <li><strong>Human measures:</strong> We inform those who handle personal data of the rules for handling it.</li>
               <li><strong>Physical measures:</strong> We limit the devices used to access the dashboard, and those devices use screen lock and disk encryption.</li>
-              <li><strong>Technical measures:</strong> HTTPS encryption of communications; row-level security in the database (only your own rows can be read and written); encryption of the Toggl Track API token (the key is kept separately from the database); two-step verification for dashboard accounts [TO CONFIRM: confirm it is enabled]; HttpOnly and SameSite attributes on session cookies; and a design that does not send screen images or analysis data off your device.</li>
+              <li><strong>Technical measures:</strong> HTTPS encryption of communications; row-level security in the database (only your own rows can be read and written); encryption of the Toggl Track API token (the key is kept separately from the database); HttpOnly and SameSite attributes on session cookies; and a design that does not send screen images or analysis data off your device.</li>
               <li>Sign-in data and the Google Calendar and Toggl Track integration tokens of the Desktop version are stored in the macOS Keychain (if the Keychain cannot be written, they are kept only in memory until you quit the app, not written to a file). The Toggl Track API token is encrypted on our server and stored in your account</li>
               <li>The Desktop version only connects to an AI runtime on your Mac itself (localhost)</li>
               <li>The Desktop version does not auto-update and does not send crash reports (you update it by downloading a new version). Sending aggregate usage figures can be turned off in Settings</li>
@@ -757,16 +751,6 @@ export default function PrivacyEnPage() {
               </li>
               <li>
                 <a
-                  href="https://resend.com/legal/privacy-policy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
-                >
-                  Resend Privacy Policy
-                </a>
-              </li>
-              <li>
-                <a
                   href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -796,8 +780,8 @@ export default function PrivacyEnPage() {
             <div className="mt-3 p-4 bg-gray-50 rounded-lg text-sm">
               <ul className="list-disc list-inside space-y-1">
                 <li>Name of business: Actra Inc.</li>
-                <li>Address: [TO CONFIRM: registered address]</li>
-                <li>Representative: [TO CONFIRM: name of the representative director]</li>
+                <li>Address: Fukuoka Growth Next, 2-6-11 Daimyo, Chuo-ku, Fukuoka-shi, Fukuoka, Japan</li>
+                <li>Representative: Hiroto Takeuchi, Representative Director</li>
                 <li>Person responsible for personal data: Representative Director</li>
                 <li>Contact and complaints: <a href="mailto:support-flownudge@actra.co.jp" className="text-blue-600 hover:underline">support-flownudge@actra.co.jp</a></li>
               </ul>
