@@ -25,7 +25,7 @@ export default function TermsEnPage() {
             <h2 className="text-xl font-semibold text-gray-900 mb-3">Article 1 (General Provisions)</h2>
             <p>
               These Terms of Service (the "Terms") govern the use of "FlowNudge" (the "Service") provided by
-              Actra Inc. (the "Company"). By accessing or using the Service, you (the "User") agree to be
+              Actra, Inc. (the "Company"). By accessing or using the Service, you (the "User") agree to be
               bound by these Terms.
             </p>
           </section>
@@ -271,7 +271,7 @@ export default function TermsEnPage() {
             <h2 className="text-xl font-semibold text-gray-900 mb-3">Article 13 (Contact)</h2>
             <p>For inquiries regarding these Terms, please contact us at:</p>
             <div className="mt-3 p-4 bg-gray-50 rounded-lg text-sm">
-              <p className="font-medium text-gray-900">Actra Inc.</p>
+              <p className="font-medium text-gray-900">Actra, Inc.</p>
               <p className="mt-1">
                 Email:{" "}
                 <a
