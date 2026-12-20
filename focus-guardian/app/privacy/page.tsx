@@ -314,19 +314,18 @@ export default function PrivacyPage() {
             <p className="mt-3">利用状況の集計値とアンケートの回答は、サービスの改善と継続率の把握にだけ使い、広告や第三者への提供には使いません。保存期間は「5. データの保持と削除」のとおりです。</p>
 
             <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
-              1-8. スマホの見守り（デスクトップ版・試しの機能）
+              1-8. iPhone・iPad 用アプリとの連携（デスクトップ版）
             </h3>
-            <p>デスクトップ版の「スマホの見守り（iPhone・iPad。試し）」は、試しの機能で、<strong>初期設定ではオフ</strong>です。オンにした場合だけ、次のように動作します。</p>
+            <p>デスクトップ版の設定の「iPhone アプリと接続」で、Mac の画面に出る QR コードを FlowNudge の iPhone・iPad 用アプリで読み取って接続した場合だけ、次のように動作します。<strong>接続しない限り、何も送受信しません。</strong></p>
             <ul className="mt-3 list-disc list-inside space-y-1">
-              <li>iPhone・iPad の「ショートカット」アプリ、または FlowNudge の iPhone・iPad 用アプリから、同じ Wi‑Fi にある Mac のデスクトップ版へ、決めたアプリを開いた・閉じたこと（端末の名前・アプリの名前・時刻）、アプリの使用の制限の出来事（制限したアプリを開こうとしたこと・制限を一時的に解除したこと、その長さと、ユーザーが入力した理由）、その日に使った時間を送ります。</li>
+              <li>FlowNudge の iPhone・iPad 用アプリから、接続した Mac のデスクトップ版へ、決めたアプリを開いた・閉じたこと（端末の名前・アプリの名前・時刻）、アプリの使用の制限の出来事（制限したアプリを開こうとしたこと・制限を一時的に解除したこと、その長さと、ユーザーが入力した理由）、その日に使った時間を送ります。</li>
               <li>Mac のデスクトップ版から iPhone・iPad へ、計測中かどうか・計測中の作業の名前・今日の「計画」の時間割り（作業名と時刻）を返します。</li>
               <li>「iPhone から計測を操作する」を別にオンにした場合だけ（初期設定ではオフ）、iPhone・iPad から計測の開始・停止と、今日の記録の修正ができます。</li>
               <li><strong>iPhone・iPad 用アプリとの通信（中継）：</strong> FlowNudge の iPhone・iPad 用アプリと Mac のデスクトップ版は、当社のサーバー（Supabase）を中継して、上記の情報をやりとりします。中継に置く内容は、<strong>お使いの Mac と iPhone・iPad だけが持つ鍵で暗号化</strong>します。鍵は、Mac の画面に出る QR コードを iPhone・iPad で読み取ったときだけ受け渡され、当社のサーバーには送りません。<strong>当社は、中継に置かれた内容（作業の名前・計画・アプリの名前・理由など）を読むことができません。</strong></li>
               <li><strong>当社が知ることのできる情報：</strong> 中継のために、当社のサーバーには、ユーザーのアカウント、つないだ端末ごとの番号、やりとりの種類（出来事・使用時間・計測の操作・Mac の様子・返事）、送った時刻、暗号化した内容の大きさが記録されます。Mac のデスクトップ版は、動いている間、iPhone・iPad に様子を知らせるために、おおむね 5 分ごとに暗号化した様子を書き直します。このため、当社は、Mac のデスクトップ版が動いている時間帯を知ることができます。これらは、中継の提供と障害の調査のためだけに使います。</li>
               <li><strong>保存の期間：</strong> 中継に置いた内容は、相手の端末が受け取ったとき、または新しい内容に書き直したときに消し、受け取られなくても最長 7 日で自動で消します（Mac の様子は、Mac が動いている間おおむね 5 分ごとに書き直し、Mac を使わなくなってから最長 7 日で消します。計測の操作とその返事は、受け取られなくても 1 時間ほどで消します）。つないだ端末の記録（番号）は、つなぎを外したとき、またはアカウントを削除したときに消します。</li>
-              <li>同じ Wi‑Fi の中で直接つなぐ方法（試し）は、iPhone・iPad 用アプリでは提供していません。</li>
-              <li>受け口は、この機能をオンにしたユーザーがデスクトップ版にログインしている間だけ開きます。同じ Mac で別のユーザーがログインした場合は、この機能をオフにし、合言葉を作り直します。</li>
-              <li><strong>作業ログに記録されるもの：</strong> 「計測中に開いたら作業ログに載せる」（この機能の中の設定。初期設定ではオン）が有効な場合、Mac で計測している間に iPhone・iPad で起きた上記の出来事を、作業ログに記録します。作業ログには、端末の名前（「〇〇の iPhone」など、お名前を含むことがあります）、アプリや対象の名前、ユーザーが入力した理由（60 文字まで）が入ります。作業ログの保存先が「サーバーに保存」の場合は、これらも当社のサーバーに保存されます。</li>
+              <li>同じ Wi‑Fi の中で直接つなぐ方法（「スマホの見守り」。iPhone・iPad の「ショートカット」アプリから知らせる方法を含みます）は、提供を終了しました。デスクトップ版は、同じ Wi‑Fi からの通信を受け付けません。それまでに Mac に残った記録は、下記の期間で自動で消えます。</li>
+              <li><strong>作業ログに記録されるもの：</strong> 「iPhone の出来事を作業ログに記録する」（この機能の中の設定。初期設定ではオン）が有効な場合、Mac で計測している間に iPhone・iPad で起きた上記の出来事を、作業ログに記録します。作業ログには、端末の名前（「〇〇の iPhone」など、お名前を含むことがあります）、アプリや対象の名前、ユーザーが入力した理由（60 文字まで）が入ります。作業ログの保存先が「サーバーに保存」の場合は、これらも当社のサーバーに保存されます。</li>
             </ul>
 
             <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
@@ -364,11 +363,11 @@ export default function PrivacyPage() {
               <li>「この Mac に保存」を選んだ場合の作業ログ：タイムラインと同じ期間</li>
               <li>日報・「計画」の作業・タイマーの記録・端末の設定：削除するまで</li>
               <li>診断ログ（アプリの注意・エラーの記録）：直近 300 件・14 日まで</li>
-              <li>スマホの見守りの記録（オンにした場合）：14 日</li>
+              <li>iPhone・iPad から届いた記録（接続した場合）：14 日</li>
               <li>ログイン情報と連携用のトークン：macOS のキーチェーンに保存し、ログアウトすると削除します</li>
             </ul>
             <p className="mt-3">これらは、お使いの Mac のバックアップ（Time Machine など）にも含まれます（AI モデルは除きます）。</p>
-            <p className="mt-3"><strong>消し方：</strong> アプリを削除しても、これらは残ります。アプリの設定の「この Mac の記録を消す」でも、端末内の記録（タイムライン・この Mac に保存した作業ログ・日報・計画・タイマー・スマホの見守りの記録・診断ログ）をまとめて消せます（設定と AI モデルは残ります。当社のサーバーにある記録と、Google カレンダーに書き込んだ予定は消えません）。すべて消すには、先にアプリでログアウトしてから、Finder で次の 3 つのフォルダを削除してください：<code className="bg-gray-100 px-1 rounded text-sm">~/Library/Application Support/com.flownudge.desktop</code>・<code className="bg-gray-100 px-1 rounded text-sm">~/Library/Caches/com.flownudge.desktop</code>・<code className="bg-gray-100 px-1 rounded text-sm">~/Library/WebKit/com.flownudge.desktop</code>。手順はインストールの案内の「アンインストール」に記載しています。バックアップに残った分は、バックアップの設定に従って消えます。</p>
+            <p className="mt-3"><strong>消し方：</strong> アプリを削除しても、これらは残ります。アプリの設定の「この Mac の記録を消す」でも、端末内の記録（タイムライン・この Mac に保存した作業ログ・日報・計画・タイマー・iPhone・iPad から届いた記録・診断ログ）をまとめて消せます（設定と AI モデルは残ります。当社のサーバーにある記録と、Google カレンダーに書き込んだ予定は消えません）。すべて消すには、先にアプリでログアウトしてから、Finder で次の 3 つのフォルダを削除してください：<code className="bg-gray-100 px-1 rounded text-sm">~/Library/Application Support/com.flownudge.desktop</code>・<code className="bg-gray-100 px-1 rounded text-sm">~/Library/Caches/com.flownudge.desktop</code>・<code className="bg-gray-100 px-1 rounded text-sm">~/Library/WebKit/com.flownudge.desktop</code>。手順はインストールの案内の「アンインストール」に記載しています。バックアップに残った分は、バックアップの設定に従って消えます。</p>
             <p className="mt-3"><strong>1 台の Mac を複数の人で使う場合：</strong> macOS のユーザーを人ごとに分けてください。デスクトップ版は、1 つの macOS ユーザーを 1 人で使う前提で作っています。同じ macOS ユーザーのまま別のアカウントでログインした場合は、前のアカウントの端末内の記録をこの Mac から消すかをお尋ねします（消さずに続けることはできません）。また、同じ macOS ユーザーの中では、アプリの画面に表示しなくても、端末内の記録はファイルとして互いに読めます（端末内のデータベースは暗号化していません）。</p>
 
             <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
@@ -588,7 +587,7 @@ export default function PrivacyPage() {
                     <td className="border border-gray-200 px-4 py-2">期間経過時</td>
                   </tr>
                   <tr>
-                    <td className="border border-gray-200 px-4 py-2">スマホの見守りの記録（デスクトップ版。端末内。オンにした場合）</td>
+                    <td className="border border-gray-200 px-4 py-2">iPhone・iPad から届いた記録（デスクトップ版。端末内。接続した場合）</td>
                     <td className="border border-gray-200 px-4 py-2">14 日</td>
                     <td className="border border-gray-200 px-4 py-2">期間経過時に自動削除。フォルダの削除時</td>
                   </tr>
