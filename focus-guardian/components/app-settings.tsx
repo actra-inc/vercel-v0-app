@@ -28,6 +28,10 @@ interface AppSettingsProps {
   onWeeklyReportChange?: (settings: WeeklyReportSettings) => void | Promise<void>
 }
 
+// 週次レポートのメール配信（2026-12-20 竹内さんの決定で隠す）。本番に RESEND_API_KEY が無く、メールは送られていない。
+// ポリシー・規約も「メールでの配信は現在提供していません」にした。再開するときは true にし、ポリシーの Resend の記述を戻す
+const WEEKLY_EMAIL_AVAILABLE: boolean = false
+
 export function AppSettings({
   captureInterval,
   onCaptureIntervalChange,
@@ -83,6 +87,7 @@ export function AppSettings({
   const handleWeeklyChange = async (patch: Partial<WeeklyReportSettings>) => {
     setWrSaveError(false)
     const next = { ...latestWeeklyRef.current, ...patch }
+    if (!WEEKLY_EMAIL_AVAILABLE) next.channel = "slack"
     latestWeeklyRef.current = next
     try {
       await onWeeklyReportChange?.(next)
@@ -361,7 +366,7 @@ export function AppSettings({
                 </SelectContent>
               </Select>
               <Select
-                value={weeklyReport.channel}
+                value={WEEKLY_EMAIL_AVAILABLE ? weeklyReport.channel : "slack"}
                 onValueChange={(v) => handleWeeklyChange({ channel: v as WeeklyReportSettings["channel"] })}
                 disabled={!weeklyReport.enabled}
               >
@@ -369,14 +374,14 @@ export function AppSettings({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="email">{t('wr_channelEmail')}</SelectItem>
+                  {WEEKLY_EMAIL_AVAILABLE && <SelectItem value="email">{t('wr_channelEmail')}</SelectItem>}
                   <SelectItem value="slack">{t('wr_channelSlack')}</SelectItem>
-                  <SelectItem value="both">{t('wr_channelBoth')}</SelectItem>
+                  {WEEKLY_EMAIL_AVAILABLE && <SelectItem value="both">{t('wr_channelBoth')}</SelectItem>}
                 </SelectContent>
               </Select>
             </div>
 
-            {(weeklyReport.channel === "slack" || weeklyReport.channel === "both") && (
+            {(!WEEKLY_EMAIL_AVAILABLE || weeklyReport.channel === "slack" || weeklyReport.channel === "both") && (
               <div className="space-y-1.5">
                 <Label htmlFor="slack-webhook" className="text-xs">{t('wr_slackUrlLabel')}</Label>
                 <div className="flex gap-2">
