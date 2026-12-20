@@ -24,7 +24,7 @@ export default function PrivacyEnPage() {
           <section>
             <h2 className="text-xl font-semibold text-gray-900 mb-3">Introduction</h2>
             <p>
-              Actra Inc. (the "Company") describes in this Privacy Policy how personal information and
+              Actra, Inc. (the "Company") describes in this Privacy Policy how personal information and
               Google user data collected through "FlowNudge" (the "Service") are handled.
             </p>
             <p className="mt-3">
@@ -851,7 +851,7 @@ export default function PrivacyEnPage() {
             <p>For questions about this Policy, requests for disclosure, correction or deletion of personal data, and complaints, please contact us at:</p>
             <div className="mt-3 p-4 bg-gray-50 rounded-lg text-sm">
               <ul className="list-disc list-inside space-y-1">
-                <li>Name of business: Actra Inc.</li>
+                <li>Name of business: Actra, Inc.</li>
                 <li>Address: Fukuoka Growth Next, 2-6-11 Daimyo, Chuo-ku, Fukuoka-shi, Fukuoka, Japan</li>
                 <li>Representative: Hiroto Takeuchi, Representative Director</li>
                 <li>Person responsible for personal data: Representative Director</li>
