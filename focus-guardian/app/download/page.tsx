@@ -205,7 +205,7 @@ export default function DownloadPage() {
                 <p className="text-sm text-[#686868]">フォームは準備中です。</p>
               )}
               <p className="mt-1 text-sm">
-                メールでも受け付けます：
+                {FEEDBACK_URL ? "メールでも受け付けます：" : "メールで受け付けます："}
                 <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#c46800] hover:underline">
                   {SUPPORT_EMAIL}
                 </a>

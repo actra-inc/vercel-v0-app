@@ -218,7 +218,7 @@ export default function DownloadPageEn() {
                 <p className="text-sm text-[#686868]">The form is coming soon.</p>
               )}
               <p className="mt-1 text-sm">
-                You can also email us:{" "}
+                {FEEDBACK_URL ? "You can also email us: " : "Please email us: "}
                 <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#c46800] hover:underline">
                   {SUPPORT_EMAIL}
                 </a>
