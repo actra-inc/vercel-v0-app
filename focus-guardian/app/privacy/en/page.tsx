@@ -16,7 +16,7 @@ export default function PrivacyEnPage() {
             ← Back to FlowNudge
           </Link>
           <h1 className="mt-4 text-3xl font-bold text-gray-900">Privacy Policy</h1>
-          <p className="mt-2 text-sm text-gray-500">Last updated: December 20, 2026</p>
+          <p className="mt-2 text-sm text-gray-500">Last updated: December 24, 2026</p>
         </div>
 
         <div className="space-y-8 text-gray-700 leading-relaxed">
