@@ -93,6 +93,18 @@ export default function PrivacyEnPage() {
             </div>
 
             <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
+              1-1-2. Sign-in Methods (Google and Apple)
+            </h3>
+            <p>You can sign in to the Service with a Google account or with an Apple ID ("Sign in with Apple").</p>
+            <ul className="mt-3 list-disc list-inside space-y-1">
+              <li><strong>If you sign in with Google:</strong> We receive your email address, name, profile picture, and Google account identifier from Google.</li>
+              <li><strong>If you sign in with Apple:</strong> We receive your email address and Apple account identifier from Apple. If you choose to share your name on Apple's screen the first time you sign in, we also receive your name (we store it as account information and do not display it). If you choose Apple's "Hide My Email", we receive only a forwarding address created by Apple, not your actual email address.</li>
+              <li><strong>Linking sign-in methods:</strong> In the desktop version's settings, you can link the other sign-in method (Google or Apple) to your current account. After linking, signing in with either method opens the same account (the same work logs and settings). We link methods only when you do so yourself.</li>
+              <li>If you sign in with Apple, you can still use Google Calendar integration by connecting a Google account separately (see "1-2").</li>
+            </ul>
+            <p className="mt-3">We use this information only to sign you in and identify your account.</p>
+
+            <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
               1-2. Google Calendar Data (collected when Calendar integration is active)
             </h3>
             <p>
@@ -313,19 +325,19 @@ export default function PrivacyEnPage() {
             <p className="mt-3">Usage figures and survey answers are used only to improve the service and understand retention, and are not used for advertising or provided to third parties. Retention periods are listed in "5. Data Retention and Deletion".</p>
 
             <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
-              1-8. Phone Watch (Desktop Version, Trial)
+              1-8. Connection with the iPhone and iPad App (Desktop Version)
             </h3>
-            <p>The Desktop version's "Phone watch (iPhone and iPad, trial)" is a trial feature and is <strong>off by default</strong>. Only when you turn it on, it works as follows.</p>
+            <p>Only if you connect the FlowNudge iPhone and iPad app by scanning the QR code shown under "Connect the iPhone app" in the Desktop version's Settings does the following apply. <strong>Unless you connect, nothing is sent or received.</strong></p>
             <ul className="mt-3 list-disc list-inside space-y-1">
-              <li>From the Shortcuts app or the FlowNudge app on your iPhone or iPad, the following is sent to the Desktop version on a Mac on the same Wi‑Fi: when an app you chose is opened or closed (device name, app name, time), app-limit events (attempts to open a limited app, temporarily lifting a limit, its length and the reason you entered), and the time used that day.</li>
+              <li>From the FlowNudge app on your iPhone or iPad, the following is sent to the Desktop version on the connected Mac: app-limit events (attempts to open a limited app, lifting a limit or temporarily allowing an app, its length and the reason you entered, and ending a block — including the name you gave the limit or block, and the time), and the time you used apps that have a limit that day. It does not send when apps without a limit are opened or closed, or the total usage of your iPhone or iPad.</li>
               <li>The Desktop version on your Mac returns to the iPhone or iPad whether tracking is running, the name of the task being tracked, and today's Planner schedule (task names and times).</li>
               <li>Only if you also turn on "Control tracking from iPhone" (off by default) can you start and stop tracking and edit today's records from your iPhone or iPad.</li>
-              <li>This communication does not pass through our servers. Received records are stored on your Mac for 14 days, separately for each signed-in user.</li>
-              <li><strong>This connection is not encrypted.</strong> Notices with a wrong passcode are rejected, but others on the same Wi‑Fi may be able to see the passcode and the content exchanged (such as task names). Use it only on a trusted Wi‑Fi network such as your home. Do not use it on shared Wi‑Fi at hospitals or offices, or on public Wi‑Fi.</li>
-              <li>The receiver is open only while the user who turned on this feature is signed in to the Desktop version. If another user signs in on the same Mac, the feature is turned off and the passcode is recreated.</li>
-              <li><strong>What is recorded in work logs:</strong> If "Add to the work log when opened while tracking" (a setting within this feature; on by default) is enabled, the events above that occur on your iPhone or iPad while your Mac is tracking are recorded in your work logs. Work logs then include the device name (such as "Taro's iPhone", which often contains your name), app or target names, and the reason you entered (up to 60 characters). If your work logs are stored "on the server", these are also stored on our servers.</li>
+              <li><strong>Communication with the iPhone and iPad app (relay):</strong> The FlowNudge iPhone and iPad app and the desktop version on your Mac exchange the information above through our servers (Supabase) as a relay. What is placed on the relay is <strong>encrypted with a key held only by your Mac and your iPhone or iPad</strong>. The key is handed over only when you scan the QR code shown on your Mac with your iPhone or iPad, and is never sent to our servers. <strong>We cannot read what is placed on the relay (task names, plans, app names, reasons, and so on).</strong></li>
+              <li><strong>What we can know:</strong> To provide the relay, our servers record your account, a number for each connected device, the type of each exchange (events, usage time, tracking operations, Mac status, replies), the time it was sent, and the size of the encrypted content. While the desktop version is running, it rewrites its encrypted status about every 5 minutes so that your iPhone or iPad can show it. As a result, we can know the hours during which the desktop version is running. We use this only to provide the relay and to investigate problems.</li>
+              <li><strong>Retention:</strong> Content placed on the relay is deleted when the other device receives it or when it is replaced with newer content, and automatically after at most 7 days even if it is not received (the Mac's status is rewritten about every 5 minutes while the Mac is running and is deleted at most 7 days after you stop using the Mac; tracking operations and their replies are deleted within about an hour even if they are not received). The record of connected devices (their numbers) is deleted when you disconnect the device or delete your account.</li>
+              <li>The method of connecting directly on the same Wi‑Fi ("Phone watch", including notifications sent from the Shortcuts app on an iPhone or iPad) has been discontinued. The Desktop version does not accept connections from the same Wi‑Fi. Records left on your Mac before then are removed automatically after the period below.</li>
+              <li><strong>What is recorded in work logs:</strong> If "Add iPhone events to the work log" (a setting within this feature; on by default) is enabled, the events above that occur on your iPhone or iPad while your Mac is tracking are recorded in your work logs. Work logs then include the device name (such as "Taro's iPhone", which often contains your name), app or target names, and the reason you entered (up to 60 characters). If your work logs are stored "on the server", these are also stored on our servers.</li>
             </ul>
-            <p className="mt-3">We plan to replace this feature with an encrypted connection (one whose content we cannot read either). When we do, we will revise this Policy and let you know.</p>
 
             <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
               1-9. Using the App in Medical Institutions and Other Workplaces Handling Personal Information
@@ -362,12 +374,35 @@ export default function PrivacyEnPage() {
               <li>Work logs, if you chose "Keep on this Mac": the same period as the timeline</li>
               <li>Daily reports, Plan tasks, timer records and the app's settings: until you delete them</li>
               <li>The diagnostic log (app warnings and errors): the latest 300 records, up to 14 days</li>
-              <li>Phone watch records (if turned on): 14 days</li>
+              <li>Records received from your iPhone or iPad (if connected): 14 days</li>
               <li>Sign-in data and integration tokens: stored in the macOS Keychain and deleted when you sign out</li>
             </ul>
             <p className="mt-3">These are also included in backups of your Mac (such as Time Machine), except for the AI model.</p>
-            <p className="mt-3"><strong>How to delete:</strong> Removing the app does not remove them. You can also delete on-device records (the timeline, work logs kept on this Mac, daily reports, Plan tasks, timer records, phone watch records and the diagnostic log) all at once with "Delete this Mac's records" in the app's Settings (your settings and the AI model remain; records on our servers and events written to Google Calendar are not deleted). To delete everything, first sign out in the app, then delete the following three folders in Finder: <code className="bg-gray-100 px-1 rounded text-sm">~/Library/Application Support/com.flownudge.desktop</code>, <code className="bg-gray-100 px-1 rounded text-sm">~/Library/Caches/com.flownudge.desktop</code> and <code className="bg-gray-100 px-1 rounded text-sm">~/Library/WebKit/com.flownudge.desktop</code>. The steps are described under "Uninstall" in the installation guide. Copies in backups are removed according to your backup settings.</p>
+            <p className="mt-3"><strong>How to delete:</strong> Removing the app does not remove them. You can also delete on-device records (the timeline, work logs kept on this Mac, daily reports, Plan tasks, timer records, records received from your iPhone or iPad and the diagnostic log) all at once with "Delete this Mac's records" in the app's Settings (your settings and the AI model remain; records on our servers and events written to Google Calendar are not deleted). To delete everything, first sign out in the app, then delete the following three folders in Finder: <code className="bg-gray-100 px-1 rounded text-sm">~/Library/Application Support/com.flownudge.desktop</code>, <code className="bg-gray-100 px-1 rounded text-sm">~/Library/Caches/com.flownudge.desktop</code> and <code className="bg-gray-100 px-1 rounded text-sm">~/Library/WebKit/com.flownudge.desktop</code>. The steps are described under "Uninstall" in the installation guide. Copies in backups are removed according to your backup settings.</p>
             <p className="mt-3"><strong>If several people use one Mac:</strong> Please create a separate macOS user for each person. The Desktop version is designed for one person per macOS user. If a different account signs in within the same macOS user, the app asks whether to delete the previous account's on-device records from this Mac (you cannot continue without deleting them). Also, within the same macOS user, on-device records can be read by each other as files even if the app does not show them (the on-device database is not encrypted).</p>
+
+            <h3 className="text-base font-semibold text-gray-800 mt-6 mb-2">
+              1-13. iPhone and iPad App
+            </h3>
+            <p>The FlowNudge app for iPhone and iPad (the "iPhone app") handles information as follows.</p>
+            <ul className="mt-3 list-disc list-inside space-y-1">
+              <li>
+                <strong>What stays on your device:</strong> The iPhone app keeps the following only on your iPhone or iPad.
+                <ul className="mt-1 ml-5 list-disc space-y-1">
+                  <li>Restriction settings (what to restrict and the rules of your blocks): until you delete them</li>
+                  <li>Time used for items you set a limit on (in 5-minute steps): 14 days</li>
+                  <li>Your review history (daily totals: focused time, blocked time and count, attempts to open a restricted app, and permissions and unlocks): 62 days</li>
+                  <li>Events not yet sent to your Mac (attempts to open a restricted app, temporary permissions and their length, the reasons you entered, and the times): deleted once they reach the Mac; those that never reach it are deleted after 14 days</li>
+                  <li>Marks for the current day only (such as "5 more minutes" or "unlocked for today"): no longer used after the day changes</li>
+                </ul>
+                <p className="mt-2">This information is included in backups of your iPhone or iPad (iCloud or a computer). Deleting the iPhone app deletes it.</p>
+                <p className="mt-2">The key used to connect to the desktop app on your Mac is kept in the keychain of your iPhone or iPad with a "this device only" setting, so it does not move to another device through a backup. Because of how iOS works, the key may remain in the keychain on the device after you delete the iPhone app (it is used again if you reinstall the app on the same device).</p>
+              </li>
+              <li><strong>App names:</strong> iOS (Screen Time) gives the iPhone app the apps and websites you choose for restrictions as opaque tokens. The iPhone app cannot learn the names of the apps you chose. iOS shows the real app names and icons on the iPhone app's screens, but the iPhone app cannot read them. The names shown in records and notifications are the names you gave your limits and blocks.</li>
+              <li><strong>Usage time:</strong> Screen Time usage figures for your whole iPhone (per-app numbers) are displayed by iOS. The iPhone app cannot read those figures and does not send them off your device. The iPhone app only knows the approximate time used, in 5-minute steps, for items you set a limit on (this time is sent to the Mac you connected; see "1-8").</li>
+              <li><strong>Information obtained through Screen Time:</strong> We do not use information the iPhone app obtains through Screen Time (such as Family Controls), such as attempts to open a restricted app, temporary permissions and their length, and the reasons you entered, for advertising, and we do not provide it to third parties. This information is handled on your iPhone or iPad and the Mac you connected, and is not stored on our servers in a form we can read. The relay to your Mac is encrypted so that we cannot read it (see "1-8"). If the desktop app on your Mac saves work logs to the server, the work log entries made from this information are encrypted with a key that only your devices hold before they are stored on our servers. We cannot read their contents (we can see only the owner, time, and size). They can be shown on your other Macs connected with the same account, but not in the web app, and they are not included in automatic work log summaries. If the key is lost on your iPhone or iPad and on all of your Macs, no one, including us, can read these entries, and we cannot restore them. We keep them for 62 days.</li>
+              <li><strong>What the iPhone app sends to us:</strong> sign-in information ("1-1" and "1-1-2"), account deletion requests made in the iPhone app ("6"), and the encrypted contents of the relay with your Mac together with their type, time, and size ("1-8"). Requests include the app name, build number, and iOS version (User-Agent) and your device's language setting (Accept-Language). The iPhone app contains no third-party code for crash reporting, analytics, or advertising (if you agree in the iOS settings, crash reports collected by Apple may reach us).</li>
+            </ul>
           </section>
 
           {/* 2. Information We Do NOT Collect */}
@@ -438,7 +473,7 @@ export default function PrivacyEnPage() {
                       <tr>
                         <td className="border border-gray-200 px-4 py-2">Supabase, Inc.</td>
                         <td className="border border-gray-200 px-4 py-2">United States</td>
-                        <td className="border border-gray-200 px-4 py-2">Authentication and database (accounts, work logs, settings including the encrypted Toggl Track API token, usage figures and survey answers)</td>
+                        <td className="border border-gray-200 px-4 py-2">Authentication and database (accounts, work logs, settings including the encrypted Toggl Track API token, usage figures and survey answers), relay with the iPhone and iPad app (encrypted content)</td>
                         <td className="border border-gray-200 px-4 py-2">Japan (Tokyo)</td>
                       </tr>
                       <tr className="bg-gray-50">
@@ -460,6 +495,7 @@ export default function PrivacyEnPage() {
                   <li>Hugging Face (Hugging Face, Inc.): only when the Desktop version obtains an AI model; no screen information is sent ("1-10")</li>
                   <li>GitHub (GitHub, Inc., United States): only when the Desktop version checks for a new version; it only reads the version number and sends no records, settings or account information ("1-10")</li>
                   <li>Slack: only if you enable weekly report delivery to Slack (to the Incoming Webhook you registered)</li>
+                  <li>Apple (Apple Inc., United States): when you sign in with "Sign in with Apple" (see "1-1-2")</li>
                 </ul>
                 If you enable weekly report delivery to Slack, the report body is sent to the Incoming Webhook of
                 the Slack workspace you registered. Screen images and the data used for screen analysis (screenshots and
@@ -566,7 +602,7 @@ export default function PrivacyEnPage() {
                     <td className="border border-gray-200 px-4 py-2">After the period</td>
                   </tr>
                   <tr>
-                    <td className="border border-gray-200 px-4 py-2">Phone watch records (Desktop version; on your device; if turned on)</td>
+                    <td className="border border-gray-200 px-4 py-2">Records received from your iPhone or iPad (Desktop version; on your device; if connected)</td>
                     <td className="border border-gray-200 px-4 py-2">14 days</td>
                     <td className="border border-gray-200 px-4 py-2">Automatically after the period; when the folder is deleted</td>
                   </tr>
@@ -579,6 +615,26 @@ export default function PrivacyEnPage() {
                     <td className="border border-gray-200 px-4 py-2">Planner chat conversations (if the feature is on)</td>
                     <td className="border border-gray-200 px-4 py-2">Not stored by the app (gone when the screen is closed)</td>
                     <td className="border border-gray-200 px-4 py-2">Storage on the Claude Code and Anthropic side follows your Claude Code settings and Anthropic's policies</td>
+                  </tr>
+                  <tr className="bg-gray-50">
+                    <td className="border border-gray-200 px-4 py-2">Content placed on the relay with your iPhone or iPad (encrypted)</td>
+                    <td className="border border-gray-200 px-4 py-2">Until the other device receives it or it is replaced with newer content; at most 7 days</td>
+                    <td className="border border-gray-200 px-4 py-2">Automatically when received, when replaced, or when the period ends; when you disconnect the device; when you delete your account</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-200 px-4 py-2">Record of connected devices (a number for each device)</td>
+                    <td className="border border-gray-200 px-4 py-2">Until you disconnect the device</td>
+                    <td className="border border-gray-200 px-4 py-2">When you disconnect the device; when you delete your account</td>
+                  </tr>
+                  <tr className="bg-gray-50">
+                    <td className="border border-gray-200 px-4 py-2">Relay keys (in your Mac's Keychain for the desktop version; on the device for the iPhone and iPad app)</td>
+                    <td className="border border-gray-200 px-4 py-2">Until you disconnect the device</td>
+                    <td className="border border-gray-200 px-4 py-2">When you disconnect the device; for other users' keys, when you use "Delete this Mac's records" in the desktop version</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-200 px-4 py-2">Record of your deletion request (when you requested it, from which app, and when the "Sign in with Apple" connection was revoked)</td>
+                    <td className="border border-gray-200 px-4 py-2">Until the deletion is complete</td>
+                    <td className="border border-gray-200 px-4 py-2">When your account is deleted</td>
                   </tr>
                 </tbody>
               </table>
@@ -612,13 +668,18 @@ export default function PrivacyEnPage() {
               <li><strong>Deleting on-device data of the Desktop version:</strong> The timeline is deleted automatically after its retention period. You can delete timer time entries one by one in the app. On-device records (the timeline, work logs kept on this Mac, daily reports, Plan tasks, timer records and so on) can be deleted all at once with "Delete this Mac's records" in Settings. All on-device data (timeline, timer entries, daily reports) is removed by deleting the <code className="bg-gray-100 px-1 rounded text-sm">~/Library/Application Support/com.flownudge.desktop</code> folder in Finder. Signing out deletes the sign-in data and tokens stored in the Keychain. Work logs stored in your account (in the cloud) can be deleted from the Web version (individually or all at once).</li>
               <li><strong>Revoking Desktop version permissions:</strong> You can revoke Screen Recording, Accessibility and Automation permissions at any time in macOS System Settings {">"} Privacy & Security. The related features will stop working.</li>
               <li>
-                <strong>Deleting your account and data:</strong> To delete your account, please contact us at the address below from the email address you use to sign in, stating that you wish to delete your account. To confirm your identity, we will send a confirmation email to that address; please reply to it. Within 30 days after confirmation, we will delete the following data and notify you by email. There is no fee.
+                <strong>Deleting your account and data:</strong> If you use the iPhone and iPad app, you can request deletion from "Delete Account" in the app's settings. Because the request comes from you while signed in, we do not send a confirmation email. Within 30 days after receiving the request, we will delete the data listed below and notify you at the email address you use to sign in. After the request, the iPhone and iPad app signs you out automatically; please sign out of the desktop and Web versions yourself. To withdraw a request, contact us at the address below.
+                <p className="mt-2">To delete your account from the desktop or Web version, please contact us at the address below from the email address you use to sign in, stating that you wish to delete your account. To confirm your identity, we will send a confirmation email to that address; please reply to it. Within 30 days after confirmation, we will delete the following data and notify you by email. There is no fee.</p>
                 <ul className="mt-1 ml-5 list-disc space-y-1">
                   <li>Your account (sign-in information)</li>
                   <li>Work logs and summary reports stored on our servers</li>
                   <li>Your settings (including analysis rules, activity categories, the encrypted Toggl Track API token and weekly report settings)</li>
                   <li>Usage figures and survey answers</li>
+                  <li>Content placed on the relay with your iPhone or iPad, and the record of connected devices</li>
+                  <li>The record of your deletion request</li>
+                  <li>The "Sign in with Apple" connection (if you signed in with Apple and request deletion from the iPhone and iPad app, we ask Apple to revoke the Service's connection at the time of the request; if it could not be revoked, or if you request deletion from the desktop or Web version, our completion notice explains how to remove it yourself)</li>
                 </ul>
+                <p className="mt-2">You can also remove the "Sign in with Apple" connection yourself: in iPhone Settings, open your Apple Account, then "Sign in with Apple".</p>
                 <p className="mt-2">We cannot delete data on your Mac; please delete it as described in "1-12". Please sign out of the Desktop and Web versions before the deletion. You can disconnect your Google account from the Google Account permissions page.</p>
               </li>
               <li>
@@ -757,6 +818,16 @@ export default function PrivacyEnPage() {
                   className="text-blue-600 hover:underline"
                 >
                   GitHub Privacy Statement
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.apple.com/legal/privacy/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline"
+                >
+                  Apple
                 </a>
               </li>
             </ul>

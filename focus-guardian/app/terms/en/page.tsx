@@ -67,7 +67,8 @@ export default function TermsEnPage() {
 
           {/* Article 4 */}
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-3">Article 4 (Google Account Integration)</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-3">Article 4 (Google Account and Apple ID Integration)</h2>
+            <p className="mb-3">You can sign in to the Service with a Google account or with an Apple ID ("Sign in with Apple"). These Terms apply in the same way whichever you use. Google Calendar integration is available only when you connect a Google account.</p>
             <ol className="list-decimal list-inside space-y-2">
               <li>
                 The Service integrates with the User's Google account via Google OAuth 2.0. The following
@@ -174,10 +175,11 @@ export default function TermsEnPage() {
               <li>We distribute the Desktop version. It does not auto-update and does not send crash reports. You update it by obtaining a new version.</li>
               <li>Please note that other people's personal or confidential information may appear on your screen while the Desktop version is analyzing it, and use the app in accordance with your organization's rules. If you use it where patient information or other sensitive personal information appears on screen, such as at a medical institution, you are responsible for choosing "Keep on this Mac" as the storage location for work logs and, as needed, setting "Screens not to record". The Desktop version cannot distinguish content in windows that are not frontmost, content on another display, or screens that are not registered.</li>
               <li>The Desktop version's "Chat with Claude in the plan" feature uses Claude Code that you installed on your own Mac and your own Anthropic account. Anthropic's terms apply to your use of this feature, and any fees and limits follow your agreement with Anthropic. We do not guarantee the accuracy or completeness of Claude's responses or of the changes Claude makes to your Plan tasks.</li>
-              <li>The Desktop version's "Phone watch" feature is a trial feature and communicates with devices on the same network over an unencrypted connection. You shall use this feature only on a trusted network. We are not liable for damage arising from the use of this feature, except in cases of our willful misconduct or gross negligence. We may change or discontinue this feature.</li>
+              <li>The Desktop version's "Phone watch" feature (a trial feature that communicated with devices on the same network over an unencrypted connection) has been discontinued.</li>
               <li>The Desktop version's "Also add planned blocks to Google Calendar" and "Also add tracked records to Google Calendar" features write, update and delete events in the Google Calendar you choose. Who can see those events follows that calendar's sharing settings. We are not liable for events written, updated or deleted by these features, except in cases of our willful misconduct or gross negligence.</li>
               <li>When you move a Google Calendar event on the Desktop version's Planner timeline, the event's time also changes on the calendars of its other guests. Update emails are sent to guests by Google only if you choose to send them. We are not liable for these changes, except in cases of our willful misconduct or gross negligence.</li>
               <li>If several people use one Mac, you shall create a separate macOS user for each person. If several accounts are used within the same macOS user, on-device data can be read by each other. We are not liable for damage arising from this, except in cases of our willful misconduct or gross negligence.</li>
+              <li>Communication between the iPhone and iPad app and the desktop version is relayed through our servers and encrypted with a key held only by your devices. We cannot read what is placed on the relay and are not responsible for its content. If you lose a device or a third party sees the QR code, promptly disconnect the device in the desktop version's settings.</li>
             </ol>
           </section>
 
