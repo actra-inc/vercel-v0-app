@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DownloadHero } from "@/components/download-hero"
+import { SUPPORT_EMAIL } from "@/lib/support-info"
 import { DOWNLOAD_FONT, FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_UPDATE_CHECK, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
 
 // アルファの間は検索に出さない（URL は配る相手に伝える。2026-12-10 関口さんの決定）
@@ -144,7 +145,7 @@ export default function DownloadPage() {
                     <td className="py-2">当社のサーバー（あなたと、運営者が技術的に見られる状態）</td>
                   </tr>
                   <tr className="border-b border-[#dcdcdc] align-top">
-                    <td className="py-2 pr-3 text-[#1c1c1c]">Web のダッシュボード・週次メール</td>
+                    <td className="py-2 pr-3 text-[#1c1c1c]">Web のダッシュボード</td>
                     <td className="py-2 pr-3">使えません</td>
                     <td className="py-2">使えます</td>
                   </tr>
@@ -201,11 +202,20 @@ export default function DownloadPage() {
                   不具合・感想を送る（フォーム）
                 </a>
               ) : (
-                <p className="text-sm text-[#686868]">フォームは準備中です。招待した者に直接お知らせください。</p>
+                <p className="text-sm text-[#686868]">フォームは準備中です。</p>
               )}
+              <p className="mt-1 text-sm">
+                メールでも受け付けます：
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#c46800] hover:underline">
+                  {SUPPORT_EMAIL}
+                </a>
+              </p>
             </div>
             <ul className="mt-3 list-disc list-inside space-y-1 text-sm">
-              <li>Mac が重い → 設定の「端末内 AI」で「軽量」にします。使わない間は「解析停止」を押します。</li>
+              <li>
+                Mac が重い → 設定の「端末内 AI」で「軽量」にします。それでも重いときは、同じ画面の「解析方法」を「画面を見ない（軽量）」にします（画面を撮らず、AI
+                も動かしません）。使わない間は「解析停止」を押します。
+              </li>
               <li>AI モデルの取得が止まった → もう一度「モデルを取得」を押すと、続きから取ります。</li>
               <li>
                 許可したのに「未許可」のまま → 設定の「権限」で「許可する」を押し直し、システム設定に出た FlowNudge をオンにします。変わらなければ、FlowNudge
@@ -228,7 +238,11 @@ export default function DownloadPage() {
               <li><code className="break-all rounded bg-[#f6f6f6] px-1.5 py-0.5">~/Library/WebKit/com.flownudge.desktop</code></li>
             </ul>
             <p className="mt-3 text-sm">
-              サーバーにある記録（「サーバーに保存」を選んでいた場合の作業ログ、設定、利用状況の数字）は、この手順では消えません。消したいときは、アプリを消す前に、設定の「不具合・感想を送る」のフォームから、「サーバーの記録を消したい」と、ログインに使ったメールアドレスを書いてお知らせください。
+              サーバーにある記録（「サーバーに保存」を選んでいた場合の作業ログ、設定、利用状況の数字）は、この手順では消えません。消したいときは、メール（
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#c46800] hover:underline">
+                {SUPPORT_EMAIL}
+              </a>
+              ）で、「サーバーの記録を消したい」と、ログインに使ったメールアドレスを書いてお知らせください。
             </p>
           </section>
 

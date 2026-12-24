@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DownloadHero } from "@/components/download-hero"
+import { SUPPORT_EMAIL } from "@/lib/support-info"
 import { DOWNLOAD_FONT, FEEDBACK_URL, IOS_APP_STORE_URL, MAC_DOWNLOAD_URL, MAC_NOTARIZED, MAC_UPDATE_CHECK, MAC_VERSION, RELEASES_LIST_URL } from "@/lib/download-info"
 
 // Not indexed during the alpha (the URL is shared with the people we invite).
@@ -150,7 +151,7 @@ export default function DownloadPageEn() {
                     <td className="py-2">On our servers (you, and the operator can technically access them)</td>
                   </tr>
                   <tr className="border-b border-[#dcdcdc] align-top">
-                    <td className="py-2 pr-3 text-[#1c1c1c]">Web dashboard and weekly email</td>
+                    <td className="py-2 pr-3 text-[#1c1c1c]">Web dashboard</td>
                     <td className="py-2 pr-3">Not available</td>
                     <td className="py-2">Available</td>
                   </tr>
@@ -214,11 +215,21 @@ export default function DownloadPageEn() {
                   Send a bug report or feedback (form)
                 </a>
               ) : (
-                <p className="text-sm text-[#686868]">The form is coming soon. Please contact the person who invited you.</p>
+                <p className="text-sm text-[#686868]">The form is coming soon.</p>
               )}
+              <p className="mt-1 text-sm">
+                You can also email us:{" "}
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#c46800] hover:underline">
+                  {SUPPORT_EMAIL}
+                </a>
+              </p>
             </div>
             <ul className="mt-3 list-disc list-inside space-y-1 text-sm">
-              <li>Your Mac feels slow → In Settings &gt; On-device AI, choose &quot;Light&quot;. Press &quot;Stop analysis&quot; while you are not using it.</li>
+              <li>
+                Your Mac feels slow → In Settings &gt; On-device AI, choose &quot;Light&quot;. If it is still slow, set &quot;How to analyze&quot; on the
+                same screen to &quot;Don&apos;t look at the screen (light)&quot; (no screen capture and no AI). Press &quot;Stop analysis&quot; while you
+                are not using it.
+              </li>
               <li>The AI model download stopped → Press &quot;Download model&quot; again; it continues from where it stopped.</li>
               <li>
                 Still shows &quot;Not allowed&quot; after you allowed it → In Settings &gt; Permissions, press &quot;Allow&quot; again and turn on
@@ -245,7 +256,10 @@ export default function DownloadPageEn() {
             </ul>
             <p className="mt-3 text-sm">
               Records on the server (work logs if you chose &quot;Keep on the server&quot;, your settings, and usage figures) are not deleted by
-              these steps. To have them deleted, before removing the app, use the &quot;Send feedback or report a problem&quot; form in Settings
+              these steps. To have them deleted, email us at{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#c46800] hover:underline">
+                {SUPPORT_EMAIL}
+              </a>{" "}
               and tell us that you want your server records deleted, with the email address you signed in with.
             </p>
           </section>
