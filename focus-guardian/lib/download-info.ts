@@ -12,7 +12,7 @@ export const MAC_DOWNLOAD_URL = `${RELEASES_REPO_URL}/releases/latest/download/F
 export const RELEASES_LIST_URL = `${RELEASES_REPO_URL}/releases`
 
 /** いま配っている Mac 版の版 */
-export const MAC_VERSION = "0.2.44"
+export const MAC_VERSION = "0.2.45"
 
 /** 公証つきの版か（false のあいだは、はじめて開くときの手順をページに出す。true にすると、試し配布の版から入れ替えた人への案内に替わる） */
 export const MAC_NOTARIZED = false
