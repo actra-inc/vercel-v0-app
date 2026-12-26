@@ -4,6 +4,9 @@ import { useEffect, useState, useCallback, useMemo, useRef } from "react"
 import {
   supabase,
   signInWithGoogle,
+  signInWithApple,
+  isAppleLoginEnabled,
+  forgetLoginMethod,
   diagnoseUserSettings,
   getWorkLogsInRange,
   type UserSettingsDiagnosis,
@@ -87,6 +90,18 @@ const Page = () => {
   const [currentTab, setCurrentTab] = useState("logs")
   // ログイン失敗の理由（/auth/callback から ?auth_error= で渡される）
   const [authError, setAuthError] = useState<{ code: string; detail: string } | null>(null)
+  // 「Appleでサインイン」を出すか（Supabase の側で Apple のログインが有効なときだけ。読めるまで・読めないときは出さない）
+  const [appleLogin, setAppleLogin] = useState(false)
+  useEffect(() => {
+    if (!authChecked || isLoggedIn) return
+    let alive = true
+    void isAppleLoginEnabled().then((on) => {
+      if (alive) setAppleLogin(on)
+    })
+    return () => {
+      alive = false
+    }
+  }, [authChecked, isLoggedIn])
   const [screenSessions, setScreenSessions] = useState<Array<{ id: string; startTime: Date; endTime?: Date; task: string }>>([])
   // 他タブ表示中も解析が続いていることをヘッダーで示すためのフラグ
   const [isScreenTracking, setIsScreenTracking] = useState(false)
@@ -459,6 +474,7 @@ const Page = () => {
     // 解析中なら先に画面共有を止める（アンマウントで止まると「画面共有が切れました」の警告音・通知が出る）
     workLogPanelRef.current?.stopCapture()
     await supabase.auth.signOut()
+    forgetLoginMethod()
     setIsLoggedIn(false)
   }, [])
 
@@ -629,6 +645,21 @@ const Page = () => {
         alert(t('page_loginError'))
       }
     }
+    const handleAppleSignIn = async () => {
+      try {
+        const { error } = await signInWithApple()
+        if (error) throw error
+      } catch (error) {
+        console.error("Login error:", error)
+        alert(t('page_loginError'))
+      }
+    }
+    // Apple のマーク（デスクトップ版のログインの画面と同じもの）
+    const AppleIcon = () => (
+      <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+        <path d="M16.37 1.43c0 1.14-.42 2.2-1.25 3.04-.87.9-1.93 1.42-3.07 1.33a3.13 3.13 0 0 1-.02-.38c0-1.1.48-2.27 1.33-3.1.42-.42.95-.78 1.6-1.06.64-.28 1.25-.43 1.83-.46.02.21.04.42.04.63h-.46Zm4.4 16.2c-.35.82-.77 1.57-1.26 2.26-.66.94-1.2 1.6-1.62 1.96-.65.6-1.35.9-2.1.92-.53 0-1.18-.15-1.93-.46-.76-.31-1.45-.46-2.09-.46-.67 0-1.38.15-2.15.46-.77.31-1.39.47-1.86.49-.72.03-1.43-.29-2.15-.95-.46-.4-1.03-1.08-1.71-2.05-.74-1.03-1.34-2.23-1.82-3.6C3.06 14.65 2.8 13.2 2.8 11.8c0-1.6.35-2.98 1.04-4.14a6.1 6.1 0 0 1 2.18-2.2 5.86 5.86 0 0 1 2.94-.83c.58 0 1.34.18 2.28.53.94.35 1.54.53 1.8.53.2 0 .87-.21 2.02-.62 1.08-.39 2-.55 2.75-.49 2.03.16 3.56.97 4.57 2.42-1.82 1.1-2.72 2.65-2.7 4.63.02 1.55.58 2.83 1.68 3.85.5.47 1.05.84 1.67 1.1-.13.39-.28.76-.43 1.12Z" />
+      </svg>
+    )
     const GoogleIcon = () => (
       <svg className="h-5 w-5" viewBox="0 0 24 24">
         <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -654,6 +685,13 @@ const Page = () => {
                 <GoogleIcon />
                 {t('lp_signIn')}
               </Button>
+              {/* Apple のログインが有効なときだけ（幅の狭い画面では、すぐ下の大きいボタンを使う） */}
+              {appleLogin && (
+                <Button onClick={handleAppleSignIn} className="hidden sm:inline-flex bg-black hover:bg-gray-800 text-white gap-2">
+                  <AppleIcon />
+                  {t('lp_signInApple')}
+                </Button>
+              )}
             </div>
           </div>
         </header>
@@ -696,6 +734,16 @@ const Page = () => {
                 </a>
               </Button>
             </div>
+            {/* 「Appleでサインイン」（2026-12-12。Supabase の側で Apple のログインが有効なときだけ出す。「Googleで始める」と同じ大きさ） */}
+            {appleLogin && (
+              <div className="mt-4 flex flex-col items-center gap-3">
+                <Button onClick={handleAppleSignIn} size="lg" className="bg-black text-white hover:bg-gray-800 border border-black shadow-md text-base w-72 px-8 py-6 h-auto gap-3">
+                  <AppleIcon />
+                  {t('lp_signInApple')}
+                </Button>
+                <p className="max-w-xl text-xs text-gray-500">{t('lp_twoMethods')}</p>
+              </div>
+            )}
           </div>
         </section>
 
@@ -754,11 +802,19 @@ const Page = () => {
         {/* CTA */}
         <section className="py-16 px-6 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-center">
           <h2 className="text-3xl font-bold mb-4">{t('lp_ctaTitle')}</h2>
-          <p className="text-orange-100 mb-8 text-lg">{t('lp_ctaSub')}</p>
-          <Button onClick={handleSignIn} size="lg" className="bg-white text-orange-600 hover:bg-orange-50 text-base px-8 py-6 h-auto gap-3 font-semibold">
-            <GoogleIcon />
-            {t('lp_signIn')}
-          </Button>
+          <p className="text-orange-100 mb-8 text-lg">{appleLogin ? t('lp_ctaSubApple') : t('lp_ctaSub')}</p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Button onClick={handleSignIn} size="lg" className="bg-white text-orange-600 hover:bg-orange-50 text-base px-8 py-6 h-auto gap-3 font-semibold">
+              <GoogleIcon />
+              {t('lp_signIn')}
+            </Button>
+            {appleLogin && (
+              <Button onClick={handleAppleSignIn} size="lg" className="bg-black text-white hover:bg-gray-800 text-base px-8 py-6 h-auto gap-3 font-semibold">
+                <AppleIcon />
+                {t('lp_signInApple')}
+              </Button>
+            )}
+          </div>
         </section>
 
         {/* Footer */}

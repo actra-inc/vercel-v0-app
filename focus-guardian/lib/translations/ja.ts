@@ -292,6 +292,7 @@ export const ja = {
   // Googleカレンダー
   cal_noAccess: 'カレンダーへのアクセス権限がありません。再ログインが必要です。',
   cal_tokenExpired: 'アクセストークンが期限切れです。再ログインしてください。',
+  cal_appleOnly: 'Google カレンダーは、Google でログインしたときに使えます。Apple でサインインしている場合は、デスクトップ版の設定で Google を結び付けてから、Google でログインしてください（結び付ける前に Google でログインすると、別のアカウントになります）。',
   cal_fetchFailed: 'カレンダーの取得に失敗しました',
   cal_allDay: '終日',
   // Toggl設定フォーム
@@ -309,6 +310,8 @@ export const ja = {
   // ログイン前ページ（LP）
   lp_signIn: 'Googleでログイン',
   lp_getStarted: 'Googleで始める',
+  lp_signInApple: 'Appleでサインイン',
+  lp_twoMethods: 'Google と Apple は、デスクトップ版の設定で結び付けるまで、別のアカウントになることがあります。ふだんと同じ方法でログインしてください。',
   lp_downloadMac: 'Mac 版をダウンロード',
   lp_tagline: 'AIで集中と生産性を見守る',
   lp_heroDesc: 'FlowNudgeは画面の作業内容を自動で見守り、AIで脱線を検知し、集中を取り戻すためのレポートを自動で作成します。',
@@ -332,6 +335,7 @@ export const ja = {
   lp_d3Desc: 'スクリーンショットは解析中のみ取得し、ブラウザ内で縮小して、Chromeに内蔵されたAI（Gemini Nano）で端末内で解析します。画像がFlowNudgeのサーバーや外部のAIサービスへ送られることはなく、解析結果のテキストログ（活動名・分類・スコア・短い要約）だけがアカウントに保存されます。',
   lp_ctaTitle: '集中力を高める準備はできましたか？',
   lp_ctaSub: 'Googleアカウントでログインして、無料で始められます。',
+  lp_ctaSubApple: 'Google アカウントか Apple ID でログインして、無料で始められます。',
   lp_footerTagline: '— AIで集中を見守る',
   lp_loginFailed: 'ログインに失敗しました',
   lp_loginFailedRedirect: 'Supabase の Authentication → URL Configuration → Redirect URLs に {url} を追加してください。',

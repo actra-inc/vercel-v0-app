@@ -33,6 +33,7 @@
 | `lib/weekly-report.ts`・`app/api/weekly-report/{cron,test}/route.ts` | 週次レポート配信（Resend メール / Slack Webhook）。AI コメントは廃止（`aiComment` は常に `null`）。本文には集計値に加え、脱線先の活動名上位 3 件（`lib/log-stats.ts` の `topDistractions`）が載る |
 | `lib/translations/ja.ts`・`en.ts` | UI 文言。`en.ts` は `Record<TranslationKey, string>` で型拘束されており、片方だけの追加・削除はビルドエラー |
 | `hooks/use-supabase-data.ts`・`lib/supabase.ts` | Supabase の読み書き。`user_settings` は列を明示して読む（`gemini_*` は読まない）。設定の取得に失敗したまま（`settingsLoadFailed`）の間は `updateSettings` が保存を拒む（JSON 列を既定値で上書きしないため。`failureCause: "settings_unknown"`）。`auto_sync_toggl` 列は共用 DB に無いので送らない |
+| `lib/login-providers.ts` | ログインの方法（Google・Apple）の決まり（純関数。2026-12-12）。「Appleでサインイン」のボタンは、Supabase の側で Apple のログインが有効なときだけ出す（公開の設定 `GET /auth/v1/settings` を公開用のキーで読む。読めないときは出さない。デスクトップ版と同じ決まり）。Google カレンダーに使うのは、Google で入ったセッションの `provider_token` だけ（Apple で入ったセッションのものは Apple のトークンなので、Google に送らない。最後に押した方法を、このブラウザの `localStorage` の `flownudge:login-with` に覚える）。Apple だけで入った人には「Google でログインし直す」と案内しない（結び付けるまで別のアカウントになる）。Apple から受け取ったお名前は画面に出さない（プライバシーポリシー 1-1-2）。結び付けは Web 版には無い（デスクトップ版の設定でする） |
 
 削除済み（復活させない）：`app/api/analyze-screenshot/`、`app/api/generate-daily-report/`、`app/api/generate-summary-report/`、`components/gemini-api-settings.tsx`、`scripts/create-storage-bucket.sql`、`components/capture-settings.tsx`（未使用・文言ハードコード）。
 
@@ -78,7 +79,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co NEXT_PUBLIC_SUPABASE_AN
    grep -rl "SERVICE_ROLE\|CRON_SECRET" .next/static/
    ```
 
-4. 翻訳キーの件数一致（ja と en が同数であること。現在 605）
+4. 翻訳キーの件数一致（ja と en が同数であること。現在 609）
 
    ```bash
    grep -cE "^  [A-Za-z0-9_]+:" lib/translations/ja.ts lib/translations/en.ts

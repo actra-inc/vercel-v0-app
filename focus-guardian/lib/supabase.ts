@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr"
 import type { NudgePreferences } from "./config"
+import { appleLoginEnabled, forgetLoginProvider, rememberLoginProvider } from "./login-providers.ts"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -160,7 +161,17 @@ function parseTimeEntry(entry: any): TimeEntry {
 }
 
 // Auth helpers
+/** このブラウザの置き場（最後に押したログインの方法を覚える。lib/login-providers.ts）。使えなければ null */
+const loginStorage = () => {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage
+  } catch {
+    return null
+  }
+}
+
 export const signInWithGoogle = async () => {
+  rememberLoginProvider(loginStorage(), "google")
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
@@ -175,8 +186,30 @@ export const signInWithGoogle = async () => {
   return { data, error }
 }
 
+/**
+ * 「Appleでサインイン」（2026-12-12）。Google カレンダーの許可は求めない（Apple のログインでは取れない）。
+ * Supabase の側で Apple のログインが有効なときだけ、ボタンを出す（isAppleLoginEnabled）
+ */
+export const signInWithApple = async () => {
+  rememberLoginProvider(loginStorage(), "apple")
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "apple",
+    options: {
+      redirectTo: `${window.location.origin}/auth/callback`,
+    },
+  })
+  return { data, error }
+}
+
+/** Supabase の側で Apple のログインが有効か（公開の設定を読むだけ。読めなければ false） */
+export const isAppleLoginEnabled = () => appleLoginEnabled(supabaseUrl, supabaseAnonKey)
+
+/** ログアウトのあとに、最後に押したログインの方法を忘れる */
+export const forgetLoginMethod = () => forgetLoginProvider(loginStorage())
+
 export const signOut = async () => {
   const { error } = await supabase.auth.signOut()
+  if (!error) forgetLoginMethod()
   return { error }
 }
 
