@@ -102,11 +102,14 @@ type CalendarSession = { provider_token?: string | null; user?: ProviderUser | n
  * Google カレンダーを読むのに使うトークン。
  * - Apple だけで入った人: 使えない（reason: "apple-only"）。セッションの provider_token は Apple のものなので、Google に送らない
  * - 今回 Apple で入った人（結び付け済み）: 同じく送らない。Google で入り直せば同じアカウントで使える（reason: "no-token"）
+ * - 結び付けた人で、どちらで入ったかの印が無い: 同じく送らない（reason: "no-token"。Google で入り直すと印が付く）
  * - それ以外: セッションの provider_token（無ければ reason: "no-token"）
  */
 export function calendarTokenFor(session: CalendarSession | null | undefined, lastProvider: LoginProvider | null): { token: string } | { reason: "apple-only" | "no-token" } {
   if (signedInWithAppleOnly(session?.user)) return { reason: "apple-only" }
   if (lastProvider === "apple") return { reason: "no-token" }
+  // 結び付けた人で、どちらで入ったかの印が無い（置き場が使えない・消えた）: セッションのトークンが Apple のものかもしれないので送らない
+  if (providersOf(session?.user).includes("apple") && lastProvider !== "google") return { reason: "no-token" }
   const token = session?.provider_token
   return typeof token === "string" && token ? { token } : { reason: "no-token" }
 }

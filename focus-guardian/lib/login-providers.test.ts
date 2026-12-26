@@ -112,6 +112,8 @@ test("カレンダーに使うトークン: Google で入ったセッション�
   assert.deepEqual(calendarTokenFor({ provider_token: "apple-access-token", user: both }, "apple"), { reason: "no-token" })
   // 結び付けた人が、今回は Google で入った
   assert.deepEqual(calendarTokenFor({ provider_token: "ya29.g", user: both }, "google"), { token: "ya29.g" })
+  // 結び付けた人で、どちらで入ったかの印が無い（置き場が使えない・消えた）: Apple のトークンかもしれないので送らない（Google で入り直す案内）
+  assert.deepEqual(calendarTokenFor({ provider_token: "unknown-token", user: both }, null), { reason: "no-token" })
   // セッションが無い
   assert.deepEqual(calendarTokenFor(null, null), { reason: "no-token" })
 })
